@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>방울방울 공방</title>
+  <!-- 동글동글한 한글 글씨체 (Google Fonts의 Jua) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- type="module": 여러 JS 파일을 서로 불러 쓰는 방식. 그래서 더블클릭(file://)으로는 안 열리고 Live Server 같은 것이 필요해요 -->
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="logo"><button class="logo-btn" data-nav="home" title="공방 홈으로">🫧 방울방울 공방</button></h1>
+    <nav class="nav">
+      <button class="btn" data-nav="home">🏠 공방</button>
+
+      <!-- 📚 앨범 방에 있을 때만 보이는 버튼들 -->
+      <span class="room-nav" data-room-nav="album" hidden>
+        <span class="room-chip">📚 방울방울 앨범</span>
+        <button class="btn" data-nav="shelf">📚 책장</button>
+        <button class="btn" id="exportBtn">💾 전체 내보내기</button>
+        <label class="btn">📂 불러오기
+          <input type="file" id="importInput" accept=".json,application/json" hidden>
+        </label>
+      </span>
+
+      <!-- 🎧 ASMR 방에 있을 때만 보이는 버튼들 -->
+      <span class="room-nav" data-room-nav="asmr" hidden>
+        <span class="room-chip">🎧 ASMR 게임</span>
+        <button class="btn" data-nav="asmr">🧸 장난감 고르기</button>
+        <button class="btn" id="soundBtn" aria-pressed="true">🔊 소리 켜짐</button>
+      </span>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 🫧 공방 홈페이지 (사이트를 열면 항상 여기) -->
+    <section id="view-home" class="view home" hidden>
+      <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+      <div class="hero hero-center">
+        <span class="hero-sticker float s1" data-sticker="heart" aria-hidden="true"></span>
+        <span class="hero-sticker float s2" data-sticker="star" aria-hidden="true"></span>
+        <span class="hero-sticker float s3" data-sticker="bear" aria-hidden="true"></span>
+        <span class="hero-sticker float s4" data-sticker="cloud" aria-hidden="true"></span>
+        <p class="hero-kicker">🫧 말랑말랑 귀여운 것들이 모인 곳</p>
+        <h2 class="hero-title">방울방울 공방</h2>
+        <p class="hero-sub">사진책도 만들고, 말랑한 소리 장난감도 만지는<br>작고 포근한 공방이에요. 어느 방에 들어가 볼까요?</p>
+      </div>
+
+      <h3 class="home-section-title">🚪 방 고르기</h3>
+      <div class="rooms" id="roomList"></div>
+
+      <h3 class="home-section-title">📚 방울방울 앨범 방에서는 이런 걸 할 수 있어요</h3>
+      <div class="features">
+        <article class="feature" style="--tint:#ffe7ee">
+          <div class="feature-art">
+            <div class="polaroid tilt-l"><div class="polaroid-photo"></div></div>
+            <span class="art-badge">📷</span>
+          </div>
+          <h3>사진 올리기·찍기</h3>
+          <p>갖고 있는 사진을 올리거나, 웹캠으로 3·2·1 찰칵 바로 찍어요.</p>
+        </article>
+        <article class="feature" style="--tint:#e6f8ef">
+          <div class="feature-art">
+            <div class="polaroid tilt-r">
+              <div class="polaroid-photo">
+                <span class="art-sticker" data-sticker="heart"></span>
+                <span class="art-text">좋아!</span>
+              </div>
+            </div>
+          </div>
+          <h3>스티커와 글씨로 꾸미기</h3>
+          <p>귀여운 스티커와 글씨를 붙이고, 옮기고, 크기와 방향을 바꿔요.</p>
+        </article>
+        <article class="feature" style="--tint:#f3eeff">
+          <div class="feature-art">
+            <div class="tiny-shelf">
+              <span class="mini-book" style="--c:#ffd6e0;--band:#ff8fa3;--w:20px;--h:62px"></span>
+              <span class="mini-book" style="--c:#d8ecff;--band:#6b5a6e;--w:26px;--h:70px"></span>
+              <span class="mini-book" style="--c:#fff3b8;--band:#7aa7ff;--w:18px;--h:58px"></span>
+              <span class="mini-book" style="--c:#c9f2e0;--band:#ff8fa3;--w:24px;--h:66px"></span>
+            </div>
+          </div>
+          <h3>앨범으로 책장에 보관하기</h3>
+          <p>여행, 가족, 반려동물… 앨범을 여러 개 만들어 책장에 꽂아요.</p>
+        </article>
+        <article class="feature" style="--tint:#fff8dc">
+          <div class="feature-art">
+            <div class="open-book">
+              <span class="ob-page left"></span>
+              <span class="ob-page right"></span>
+              <span class="ob-page flip"></span>
+            </div>
+          </div>
+          <h3>책처럼 넘겨 보기</h3>
+          <p>저장한 페이지를 진짜 책처럼 한 장씩 사락사락 넘겨 봐요.</p>
+        </article>
+      </div>
+
+      <div class="home-note">
+        <strong>🔒 사진은 지금 이 기기의 브라우저에만 저장돼요</strong>
+        <p>인터넷으로 보내지지 않아서 다른 사람은 내 앨범을 볼 수 없어요. 🫧<br>
+          다른 기기에서 보고 싶으면 <b>💾 전체 내보내기</b> → 그 기기에서 <b>📂 불러오기</b>!<br>
+          브라우저 기록을 지우면 사라질 수 있으니, 가끔 내보내기로 백업해 주세요.</p>
+      </div>
+
+    </section>
+
+    <!-- 🎧 ASMR 게임 방: 장난감 고르기 -->
+    <section id="view-asmr" class="view" hidden>
+      <h2 class="shelf-title">🎧 오늘은 어떤 장난감을 만져 볼까요?</h2>
+      <p class="shelf-hint">🔊 소리를 켜고 들으면 더 좋아요. 이어폰을 끼면 최고!</p>
+      <div class="toy-list" id="toyList"></div>
+    </section>
+
+    <!-- 🧸 장난감 하나 놀기 -->
+    <section id="view-toy" class="view" hidden>
+      <div class="toy-bar">
+        <button class="btn small" id="backToToysBtn">◀ 장난감 고르기</button>
+        <h2 class="toy-title" id="toyTitle"></h2>
+      </div>
+      <div class="toy-stage" id="toyStage"></div>
+      <p class="toy-hint" id="toyHint"></p>
+      <div class="toy-colors" id="toyColors"></div>
+    </section>
+
+    <!-- 📚 책장 화면 -->
+    <section id="view-shelf" class="view" hidden>
+      <h2 class="shelf-title">📚 내 책장</h2>
+      <p id="shelfHint" class="shelf-hint" hidden>아직 앨범이 없어요. ➕ 새 앨범을 눌러 첫 앨범을 만들어 보세요!</p>
+      <div class="bookcase-wrap">
+        <div id="shelf" class="bookcase"></div>
+        <!-- 책장 옆 초록 격자 문 (장식) -->
+        <div class="bookcase-door" aria-hidden="true"><span class="door-knob"></span></div>
+      </div>
+    </section>
+
+    <!-- 📖 앨범 하나 보기 화면 -->
+    <section id="view-book" class="view" hidden>
+      <div class="album-bar" id="albumBar">
+        <button class="btn small" id="backToShelfBtn">◀ 책장</button>
+        <h2 class="album-title"><span class="album-dot"></span><span id="albumTitle"></span></h2>
+        <div class="album-bar-actions">
+          <button class="btn btn-pink" id="newPageBtn">➕ 새 페이지</button>
+          <button class="btn small" id="editAlbumBtn">✏️ 이름·색 바꾸기</button>
+          <button class="btn small" id="exportAlbumBtn">💾 이 앨범 내보내기</button>
+          <button class="btn small btn-danger" id="deleteAlbumBtn">🗑️ 앨범 지우기</button>
+        </div>
+      </div>
+
+      <div id="bookEmpty" class="card empty" hidden>
+        <div class="empty-emoji">📷</div>
+        <p>이 앨범은 아직 비어 있어요.<br>첫 번째 추억을 꾸며 볼까요?</p>
+        <button class="btn btn-pink big" id="emptyNewPageBtn">✏️ 첫 페이지 만들기</button>
+      </div>
+
+      <div id="bookWrap" hidden>
+        <div class="book" id="book"></div>
+        <div class="book-controls">
+          <button class="btn round" id="prevBtn" aria-label="이전 페이지">◀</button>
+          <span id="pageNum" class="page-num"></span>
+          <button class="btn round" id="nextBtn" aria-label="다음 페이지">▶</button>
+        </div>
+        <div class="book-actions">
+          <button class="btn" id="editPageBtn">✏️ 이 페이지 고치기</button>
+          <button class="btn btn-yellow" id="polaroidBtn">🖼️ 인화하기</button>
+          <button class="btn" id="movePageBtn">📦 다른 앨범으로 옮기기</button>
+          <button class="btn btn-danger" id="deletePageBtn">🗑️ 이 페이지 지우기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ✏️ 꾸미기 화면 -->
+    <section id="view-editor" class="view" hidden>
+      <div class="editor-layout">
+        <div class="card editor-main">
+          <div class="meta-row">
+            <input id="titleInput" class="input" placeholder="제목을 적어 주세요" maxlength="40">
+            <input id="dateInput" class="input" type="date">
+          </div>
+
+          <div id="dropZone" class="drop-zone">
+            <span class="drop-emoji">🖼️</span>
+            <span>사진을 고르거나, 바로 찍거나,<br>여기로 사진을 끌어다 놓으세요</span>
+            <div class="drop-buttons">
+              <button type="button" class="btn btn-mint big" id="pickPhotoBtn">🖼️ 사진 고르기</button>
+              <button type="button" class="btn btn-yellow big" id="takePhotoBtn">📷 사진 찍기</button>
+            </div>
+          </div>
+          <input type="file" id="photoInput" accept="image/*" hidden>
+
+          <div id="stageWrap" class="stage-wrap" hidden>
+            <div id="stage" class="stage"></div>
+          </div>
+          <p class="tip">💡 끌어서 옮기고, 분홍 ↻ 손잡이로 크기와 방향을 바꿔요.</p>
+        </div>
+
+        <aside class="card editor-side">
+          <h3>✍️ 글씨</h3>
+          <div class="row">
+            <input id="textInput" class="input" placeholder="글씨를 입력하세요" maxlength="60">
+            <button class="btn btn-mint" id="addTextBtn">추가</button>
+          </div>
+          <p class="hint" id="textHint">글씨를 고르면 여기서 바로 고칠 수 있어요.</p>
+          <div id="colorRow" class="color-row"></div>
+
+          <h3>🎀 스티커</h3>
+          <div id="stickerTabs" class="sticker-tabs" role="tablist" aria-label="스티커 종류"></div>
+          <div id="stickerTray" class="sticker-tray" role="tabpanel"></div>
+
+          <div id="selectedTools" class="selected-tools" hidden>
+            <button class="btn small" id="frontBtn">⬆️ 맨 앞으로</button>
+            <button class="btn small btn-danger" id="deleteItemBtn">🗑️ 지우기</button>
+          </div>
+
+          <div class="side-bottom">
+            <div class="row" id="photoChangeRow">
+              <button class="btn small grow" id="changePhotoBtn">🖼️ 사진 바꾸기</button>
+              <button class="btn small grow btn-yellow" id="retakePhotoBtn">📷 다시 찍기</button>
+            </div>
+            <button class="btn btn-pink big" id="savePageBtn">💖 페이지 저장</button>
+            <button class="btn small" id="cancelEditBtn">취소</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- 📷 카메라 창 -->
+  <dialog id="cameraDialog" class="camera-dialog" aria-label="사진 찍기">
+    <div class="cam-head">
+      <h3>📷 사진 찍기</h3>
+      <button type="button" class="btn round small" id="camCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <div class="cam-view">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <img id="camShot" alt="찍은 사진" hidden>
+      <div id="camCountdown" class="cam-countdown"></div>
+      <div id="camFlash" class="cam-flash"></div>
+      <div id="camMessage" class="cam-message" hidden></div>
+    </div>
+    <div class="cam-actions">
+      <div id="camLiveActions" class="cam-row">
+        <button type="button" class="btn" id="camSwitchBtn" hidden>🔁 카메라 바꾸기</button>
+        <button type="button" class="btn btn-pink big" id="camShootBtn">📸 찍기</button>
+      </div>
+      <div id="camReviewActions" class="cam-row" hidden>
+        <button type="button" class="btn big" id="camRetakeBtn">🔄 다시 찍기</button>
+        <button type="button" class="btn btn-pink big" id="camUseBtn">💖 이 사진 쓰기</button>
+      </div>
+      <div id="camErrorActions" class="cam-row" hidden>
+        <button type="button" class="btn" id="camRetryBtn">🔄 다시 시도</button>
+        <button type="button" class="btn btn-mint" id="camPickBtn">🖼️ 대신 사진 고르기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 📚 앨범 만들기 / 바꾸기 창 -->
+  <dialog id="albumDialog" class="soft-dialog">
+    <h3 id="albumDialogTitle">➕ 새 앨범 만들기</h3>
+    <div class="album-form">
+      <div class="mini-cover" id="albumPreview"><span id="albumPreviewName">새 앨범</span></div>
+      <div class="album-form-fields">
+        <label class="field-label" for="albumNameInput">앨범 이름</label>
+        <input id="albumNameInput" class="input" maxlength="30" placeholder="예) 우리 가족 여행">
+        <span class="field-label">표지 색</span>
+        <div id="albumColorRow" class="cover-colors"></div>
+      </div>
+    </div>
+    <div class="cam-row dialog-buttons">
+      <button type="button" class="btn" id="albumCancelBtn">취소</button>
+      <button type="button" class="btn btn-pink" id="albumOkBtn">만들기</button>
+    </div>
+  </dialog>
+
+  <!-- 📦 페이지 옮기기 창 -->
+  <dialog id="moveDialog" class="soft-dialog">
+    <h3>📦 어느 앨범으로 옮길까요?</h3>
+    <div id="moveList" class="move-list"></div>
+    <div class="cam-row dialog-buttons">
+      <button type="button" class="btn" id="moveCancelBtn">취소</button>
+    </div>
+  </dialog>
+
+  <footer class="footer" id="storageStatus"></footer>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
