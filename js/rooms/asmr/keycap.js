@@ -7,7 +7,7 @@
 // - 여러 손가락으로 동시에 눌러도 따로따로 눌려요
 // =============================================================
 
-import { keyClick } from './sound.js';
+import { keyClick, chime } from './sound.js';
 
 const SOUND_KEY = 'bubble-keycap-sound';
 const SOUNDS = [
@@ -28,7 +28,16 @@ const CODES = [
   ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB'],
 ];
 
+// 🔐 비밀 암호: 이 순서대로 누르면 비밀 메시지가 나와요 (재미로 만든 비밀이에요)
+const SECRETS = [
+  { id: 'friends', keys: ['KeyD', 'KeyR', 'KeyV'], text: '토끼 💕 곰돌이는 비밀 단짝 친구!' },
+  { id: 'magic', keys: ['KeyQ', 'KeyC', 'KeyB'], text: '방울방울 마법 발동! 🫧✨ 오늘 하루도 반짝반짝' },
+  { id: 'dessert', keys: ['KeyF', 'KeyT', 'KeyZ'], text: '오늘의 비밀 디저트: 구름 딸기 복숭아 빙수 🍧' },
+];
+const FOUND_KEY = 'bubble-keycap-secrets';
+
 export function mount(stage, { color }) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let sound = localStorage.getItem(SOUND_KEY);
   if (!SOUNDS.some((s) => s.id === sound)) sound = SOUNDS[0].id;
 
@@ -39,6 +48,8 @@ export function mount(stage, { color }) {
       ${SOUNDS.map((s) => `<button type="button" class="kc-sound" role="radio" data-sound="${s.id}" title="${s.desc}">${s.label}</button>`).join('')}
     </div>
     <div class="kc-board" role="group" aria-label="키캡 키보드"></div>
+    <p class="kc-found" aria-live="polite"></p>
+    <div class="kc-secret" role="status" hidden><span class="kc-secret-title">🔐 비밀 암호 발견!</span><span class="kc-secret-text"></span></div>
     <p class="kc-tip">⌨️ 진짜 키보드 Q W E R T / A S D F G / Z X C V B 도 돼요</p>`;
   stage.append(root);
   const board = root.querySelector('.kc-board');
@@ -77,6 +88,58 @@ export function mount(stage, { color }) {
 
   // 누르기/떼기: 손가락·마우스·자판 어느 것이든 "누르는 중인 것"을 모아 둬요.
   // 하나라도 누르고 있으면 내려가 있고, 다 떼면 올라와요.
+  // ---------- 🔐 비밀 암호 ----------
+  let found = [];
+  try { found = JSON.parse(localStorage.getItem(FOUND_KEY)) || []; } catch { /* 처음 */ }
+  const foundEl = root.querySelector('.kc-found');
+  const card = root.querySelector('.kc-secret');
+  const showFound = () => { foundEl.textContent = `🔐 ${found.length}/${SECRETS.length}`; foundEl.title = '찾은 비밀 암호 수'; };
+  showFound();
+  const recent = []; // 최근에 누른 키 3개
+  let hideTimer = 0;
+  const timers = new Set();
+
+  function checkSecret(code) {
+    recent.push(code);
+    if (recent.length > 3) recent.shift();
+    const hit = SECRETS.find((s) => s.keys.every((k, i) => recent[i] === k));
+    if (!hit) return;
+    recent.length = 0;
+    if (!found.includes(hit.id)) { found.push(hit.id); localStorage.setItem(FOUND_KEY, JSON.stringify(found)); showFound(); }
+    root.querySelector('.kc-secret-text').textContent = hit.text;
+    card.hidden = false;
+    card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+    chime();
+    navigator.vibrate?.([20, 40, 20]);
+    hit.keys.forEach((c, i) => {
+      const k = byCode.get(c);
+      const id = setTimeout(() => { timers.delete(id); sparkle(k.el); }, reduce ? 0 : i * 110);
+      timers.add(id);
+    });
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { card.hidden = true; }, 3000);
+  }
+  card.addEventListener('click', () => { card.hidden = true; });
+
+  // 키캡 반짝 + 별가루
+  function sparkle(el) {
+    el.classList.remove('shine'); void el.offsetWidth; el.classList.add('shine');
+    if (reduce) return;
+    const r = el.getBoundingClientRect(), s = root.getBoundingClientRect();
+    for (let i = 0; i < 8; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'kc-star';
+      dot.textContent = ['✦', '✧', '⋆', '♥'][i % 4];
+      const a = (i / 8) * Math.PI * 2;
+      dot.style.left = `${r.left - s.left + r.width / 2}px`;
+      dot.style.top = `${r.top - s.top + r.height / 2}px`;
+      dot.style.setProperty('--dx', `${Math.cos(a) * r.width * 0.9}px`);
+      dot.style.setProperty('--dy', `${Math.sin(a) * r.height * 0.9}px`);
+      root.append(dot);
+      dot.addEventListener('animationend', () => dot.remove());
+    }
+  }
+
   function press(key, source) {
     const was = key.sources.size;
     key.sources.add(source);
@@ -84,6 +147,7 @@ export function mount(stage, { color }) {
       key.el.classList.add('down');
       keyClick(sound, 'down');
       navigator.vibrate?.(6);
+      checkSecret(key.code);
     }
   }
   function release(key, source) {
@@ -144,6 +208,8 @@ export function mount(stage, { color }) {
   return {
     setColor(c) { board.style.setProperty('--kc', c); },
     destroy() {
+      clearTimeout(hideTimer);
+      timers.forEach(clearTimeout);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', releaseAll);

@@ -16,7 +16,7 @@ let muted = localStorage.getItem(SAVE_KEY) === 'off';
 const listeners = new Set();
 
 // 테스트용: 소리를 몇 번 냈는지 세어 둬요
-export const stats = { puff: 0, squelch: 0, sigh: 0, stretch: 0, chak: 0, pop: 0, crack: 0, tok: 0, land: 0, pour: 0, bbok: 0, bbuk: 0, bbak: 0, swish: 0, keyDown: 0, keyUp: 0, sandCut: 0, sandPress: 0, sandCrumble: 0, sandPack: 0 };
+export const stats = { puff: 0, squelch: 0, sigh: 0, stretch: 0, chak: 0, pop: 0, crack: 0, tok: 0, land: 0, pour: 0, bbok: 0, bbuk: 0, bbak: 0, swish: 0, keyDown: 0, keyUp: 0, sandCut: 0, sandPress: 0, sandCrumble: 0, sandPack: 0, chime: 0 };
 
 function audio() {
   if (!ac) {
@@ -356,4 +356,15 @@ export function sandPack() {
     noise(t + d, 0.12, { type: 'lowpass', from: 900, to: 300, q: 0.8, gain: 0.22, attack: 0.01 });
     tone(t + d, 0.1, { from: 160, to: 90, gain: 0.12, attack: 0.005 });
   }
+}
+
+// "띠리링~": 비밀 암호를 찾았을 때. 오르골처럼 올라가는 반짝 소리
+export function chime() {
+  stats.chime++;
+  if (!ready()) return;
+  const t = ac.currentTime;
+  [1046.5, 1318.5, 1568, 2093].forEach((f, i) => {
+    tone(t + i * 0.09, 0.5, { wave: 'sine', from: f, to: f, gain: 0.13, attack: 0.005 });
+    tone(t + i * 0.09, 0.3, { wave: 'triangle', from: f * 2, to: f * 2, gain: 0.03, attack: 0.005 });
+  });
 }
