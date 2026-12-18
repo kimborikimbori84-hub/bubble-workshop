@@ -375,8 +375,8 @@ function catchShoot(s) {
   setTimeout(() => box.remove(), 4000);
   if (caught >= RABBIT_AT && !rabbit) { // 🥚 달토끼 등장!
     rabbit = 0.001;
+    found('star-rabbit'); // 기록은 바로 남기고, 축하는 달토끼가 나온 뒤에
     setTimeout(() => {
-      found('star-rabbit');
       celebrate(stage, { text: '🐰 달토끼가 소원을 다 들어준대요!', emojis: ['🌙', '🐰', '⭐'] });
     }, 1200);
   }

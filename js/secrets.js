@@ -47,15 +47,21 @@ export const isFound = (id) => !!load()[id];
 export const foundCount = (prefix = '') => Object.keys(load()).filter((k) => k.startsWith(prefix) && SECRETS.some((s) => s.id === k)).length;
 
 // 찾았어요! 처음이면 true를 돌려주고 알림을 띄워요
+// 목록(SECRETS)에 아직 없는 id여도 기록은 꼭 남겨요.
+// (Safari가 예전 목록 파일을 기억하고 있을 때도 비밀이 사라지지 않게. 새 목록이 오면 그때 도감에 보여요)
 export function found(id) {
+  if (!id) return false;
   const data = load();
-  if (data[id] || !SECRETS.some((s) => s.id === id)) return false;
+  if (data[id]) return false;
   data[id] = today();
-  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch { /* 저장이 안 돼도 축하는 해요 */ }
   const n = Object.keys(data).filter((k) => SECRETS.some((s) => s.id === k)).length;
-  setTimeout(() => toast(n === SECRETS.length
-    ? `🏆 비밀 ${n}개를 모두 찾았어요! 비밀 탐험가 배지 획득!`
-    : `🥚 비밀 발견! (${n}/${SECRETS.length})  🥚 도감에서 볼 수 있어요`), 900);
+  const known = SECRETS.some((s) => s.id === id);
+  setTimeout(() => toast(!known
+    ? '🥚 비밀 발견!  🥚 도감에서 볼 수 있어요'
+    : n === SECRETS.length
+      ? `🏆 비밀 ${n}개를 모두 찾았어요! 비밀 탐험가 배지 획득!`
+      : `🥚 비밀 발견! (${n}/${SECRETS.length})  🥚 도감에서 볼 수 있어요`), 900);
   document.dispatchEvent(new CustomEvent('secret-found', { detail: { id, count: n } }));
   return true;
 }
