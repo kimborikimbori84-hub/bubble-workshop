@@ -90,6 +90,11 @@ export function loadLangFont() {
   document.head.append(link);
 }
 
+// 캔버스(그림)에 글씨를 쓸 때 쓰는 글씨체 (화면 글씨체와 같게)
+export const CANVAS_FONT = lang === 'ja' ? "'Zen Maru Gothic', Jua, sans-serif"
+  : lang === 'zh' ? "'ZCOOL KuaiLe', Jua, sans-serif" : 'Jua, sans-serif';
+export const CANVAS_FONT_NAME = lang === 'ja' ? 'Zen Maru Gothic' : lang === 'zh' ? 'ZCOOL KuaiLe' : 'Jua';
+
 // 언어를 바꾸면 기억하고 화면을 새로 그려요 (놀던 기록은 그대로)
 export function setLang(id) {
   if (!LANGS.some((l) => l.id === id) || id === lang) return;

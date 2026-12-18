@@ -1,15 +1,16 @@
 // 앨범 만들기/바꾸기 창, 페이지 옮기기 창
 
+import { t } from './i18n.js';
 import { $, toast } from './util.js';
 
 // 고를 수 있는 표지 색
 export const COVER_COLORS = [
-  { name: '분홍', value: '#ffd6e0' },
-  { name: '민트', value: '#c9f2e0' },
-  { name: '노랑', value: '#fff3b8' },
-  { name: '라벤더', value: '#e5dcff' },
-  { name: '하늘', value: '#d8ecff' },
-  { name: '살구', value: '#ffe0cc' },
+  { id: 'pink', name: '분홍', value: '#ffd6e0' },
+  { id: 'mint', name: '민트', value: '#c9f2e0' },
+  { id: 'yellow', name: '노랑', value: '#fff3b8' },
+  { id: 'lavender', name: '라벤더', value: '#e5dcff' },
+  { id: 'sky', name: '하늘', value: '#d8ecff' },
+  { id: 'apricot', name: '살구', value: '#ffe0cc' },
 ];
 
 // 앨범 창을 열고, "만들기/바꾸기"를 누르면 { name, color }, 취소하면 null 을 돌려줘요.
@@ -25,7 +26,7 @@ export function albumDialog({ title, okLabel, name = '', color = COVER_COLORS[0]
 
   const preview = () => {
     $('albumPreview').style.setProperty('--cover', chosen);
-    $('albumPreviewName').textContent = input.value.trim() || '새 앨범';
+    $('albumPreviewName').textContent = input.value.trim() || t('album.newAlbum', '새 앨범');
   };
 
   row.innerHTML = '';
@@ -34,8 +35,9 @@ export function albumDialog({ title, okLabel, name = '', color = COVER_COLORS[0]
     b.type = 'button';
     b.className = 'cover-color' + (c.value === chosen ? ' active' : '');
     b.style.background = c.value;
-    b.title = c.name;
-    b.setAttribute('aria-label', c.name);
+    const cname = t(`albumDlg.colorName.${c.id}`, c.name);
+    b.title = cname;
+    b.setAttribute('aria-label', cname);
     b.addEventListener('click', () => {
       chosen = c.value;
       row.querySelectorAll('.cover-color').forEach((x) => x.classList.toggle('active', x === b));
@@ -52,7 +54,7 @@ export function albumDialog({ title, okLabel, name = '', color = COVER_COLORS[0]
 
     const ok = () => {
       const n = input.value.trim();
-      if (!n) { toast('앨범 이름을 적어 주세요 ✏️'); input.focus(); return; }
+      if (!n) { toast(t('albumDlg.needName', '앨범 이름을 적어 주세요 ✏️')); input.focus(); return; }
       result = { name: n, color: chosen };
       dialog.close();
     };

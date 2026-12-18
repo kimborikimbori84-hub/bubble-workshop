@@ -5,6 +5,7 @@
 // - 아래층일수록 책이 조금 더 커요
 // - 화면 너비를 재서 한 층에 들어갈 만큼 꽂고, 넘치면 다음 층으로 넘겨요
 
+import { t } from './i18n.js';
 import { storage } from './storage/index.js';
 import { $ } from './util.js';
 import { retryPhoto } from './photo-retry.js';
@@ -152,14 +153,14 @@ function makeSpine(album, index, w, rowH, s) {
   const b = document.createElement('button');
   b.className = 'spine';
   b.style.cssText = `--cover:${album.color};--band:${pick(album.id, 'band', BAND_COLORS)};--s:${s};width:${w}px;height:${h}px`;
-  b.setAttribute('aria-label', `${album.name} 앨범, ${album.pageCount}페이지`);
-  b.title = `${album.name} · 📄 ${album.pageCount}페이지`;
+  b.setAttribute('aria-label', t('shelf.bookLabel', '{name} 앨범, {n}페이지', { name: album.name, n: album.pageCount }));
+  b.title = t('shelf.bookTitle', '{name} · 📄 {n}페이지', { name: album.name, n: album.pageCount });
 
   const photo = photoUrls.get(album.id);
   b.innerHTML = `
     <span class="spine-cap"></span>
     ${photo ? '<span class="spine-photo"><img alt=""></span>' : ''}
-    <span class="spine-band"><span class="spine-name"></span><span class="spine-vol">${index + 1}권</span></span>
+    <span class="spine-band"><span class="spine-name"></span><span class="spine-vol">${t('shelf.vol', '{n}권', { n: index + 1 })}</span></span>
     <span class="spine-pattern"><span class="spine-deco">${pick(album.id, 'deco', DECOS)}</span></span>
     <span class="spine-count">${album.pageCount}p</span>
     <span class="spine-cap"></span>`;
@@ -177,8 +178,8 @@ function makeAddSlot(w, rowH, s) {
   const b = document.createElement('button');
   b.className = 'spine spine-add';
   b.style.cssText = `--s:${s};width:${w}px;height:${Math.round(rowH * 0.86)}px`;
-  b.setAttribute('aria-label', '새 앨범 만들기');
-  b.innerHTML = '<span class="add-plus">➕</span><span class="spine-name">새 앨범</span>';
+  b.setAttribute('aria-label', t('shelf.addLabel', '새 앨범 만들기'));
+  b.innerHTML = `<span class="add-plus">➕</span><span class="spine-name">${t('album.newAlbum', '새 앨범')}</span>`;
   b.addEventListener('click', () => handlers.onCreate());
   return b;
 }

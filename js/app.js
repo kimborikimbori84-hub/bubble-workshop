@@ -39,7 +39,7 @@ function showView(name) {
 }
 
 function confirmLeave() {
-  return $('view-editor').hidden || !isDirty() || confirm('저장하지 않은 내용이 있어요. 그래도 나갈까요?');
+  return $('view-editor').hidden || !isDirty() || confirm(t('editor.leave', '저장하지 않은 내용이 있어요. 그래도 나갈까요?'));
 }
 
 // ---------- 화면 이동 ----------
@@ -100,45 +100,45 @@ async function goToy(id) {
 
 // ---------- 앨범 ----------
 async function createAlbum() {
-  const r = await albumDialog({ title: '➕ 새 앨범 만들기', okLabel: '만들기' });
+  const r = await albumDialog({ title: t('albumDlg.newTitle', '➕ 새 앨범 만들기'), okLabel: t('albumDlg.create', '만들기') });
   if (!r) return;
   const album = { id: uid(), name: r.name, color: r.color, createdAt: Date.now() };
   await storage.saveAlbum(album);
-  toast(`"${album.name}" 앨범을 만들었어요 📚`);
+  toast(t('album.created', '"{name}" 앨범을 만들었어요 📚', { name: album.name }));
   await goAlbum(album.id);
 }
 
 async function editAlbum() {
   const r = await albumDialog({
-    title: '✏️ 앨범 이름·색 바꾸기', okLabel: '바꾸기',
+    title: t('albumDlg.editTitle', '✏️ 앨범 이름·색 바꾸기'), okLabel: t('albumDlg.change', '바꾸기'),
     name: currentAlbum.name, color: currentAlbum.color,
   });
   if (!r) return;
   await storage.saveAlbum({ ...currentAlbum, ...r });
-  toast('앨범을 바꿨어요 ✨');
+  toast(t('album.changed', '앨범을 바꿨어요 ✨'));
   await goAlbum(currentAlbum.id);
 }
 
 async function deleteAlbum() {
   const n = (await storage.listPages(currentAlbum.id)).length;
-  const msg = `정말 지울까요?\n\n"${currentAlbum.name}" 앨범과 그 안의 페이지 ${n}장이 함께 지워지고, 되돌릴 수 없어요.`
-    + (n ? '\n\n남기고 싶은 페이지가 있으면 먼저 📦 다른 앨범으로 옮기거나 💾 이 앨범 내보내기로 백업해 주세요.' : '');
+  const msg = t('album.deleteConfirm', '정말 지울까요?\n\n"{name}" 앨범과 그 안의 페이지 {n}장이 함께 지워지고, 되돌릴 수 없어요.', { name: currentAlbum.name, n })
+    + (n ? t('album.deleteTip', '\n\n남기고 싶은 페이지가 있으면 먼저 📦 다른 앨범으로 옮기거나 💾 이 앨범 내보내기로 백업해 주세요.') : '');
   if (!confirm(msg)) return;
   await storage.deleteAlbum(currentAlbum.id);
-  toast('앨범을 지웠어요.');
+  toast(t('album.deleted', '앨범을 지웠어요.'));
   await goShelf();
 }
 
 async function movePage(page) {
   const others = (await storage.listAlbums()).filter((a) => a.id !== page.albumId);
   if (!others.length) {
-    toast('옮길 다른 앨범이 없어요. 책장에서 ➕ 새 앨범을 먼저 만들어 주세요.');
+    toast(t('move.none', '옮길 다른 앨범이 없어요. 책장에서 ➕ 새 앨범을 먼저 만들어 주세요.'));
     return;
   }
   const targetId = await chooseAlbumDialog(others);
   if (!targetId) return;
   await storage.movePage(page.id, targetId);
-  toast(`"${others.find((a) => a.id === targetId).name}" 앨범으로 옮겼어요 📦`);
+  toast(t('move.done', '"{name}" 앨범으로 옮겼어요 📦', { name: others.find((a) => a.id === targetId).name }));
   await goAlbum(currentAlbum.id);
 }
 
@@ -174,11 +174,11 @@ const safeName = (s) => s.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 30);
 async function exportEverything() {
   try {
     const data = await storage.exportAll();
-    if (!data.albums.length) { toast('내보낼 앨범이 없어요.'); return; }
+    if (!data.albums.length) { toast(t('io.nothing', '내보낼 앨범이 없어요.')); return; }
     download(data, `photobook-all-${todayStr()}.json`);
-    toast(`앨범 ${data.albums.length}개, 페이지 ${data.pages.length}장을 내보냈어요 💾`);
+    toast(t('io.exported', '앨범 {a}개, 페이지 {p}장을 내보냈어요 💾', { a: data.albums.length, p: data.pages.length }));
   } catch (err) {
-    toast('내보내지 못했어요: ' + err.message);
+    toast(t('io.exportFail', '내보내지 못했어요: ') + err.message);
   }
 }
 
@@ -186,9 +186,9 @@ async function exportCurrentAlbum() {
   try {
     const data = await storage.exportAlbum(currentAlbum.id);
     download(data, `album-${safeName(currentAlbum.name)}-${todayStr()}.json`);
-    toast(`"${currentAlbum.name}" 앨범(페이지 ${data.pages.length}장)을 내보냈어요 💾`);
+    toast(t('io.exportedOne', '"{name}" 앨범(페이지 {p}장)을 내보냈어요 💾', { name: currentAlbum.name, p: data.pages.length }));
   } catch (err) {
-    toast('내보내지 못했어요: ' + err.message);
+    toast(t('io.exportFail', '내보내지 못했어요: ') + err.message);
   }
 }
 
@@ -197,16 +197,16 @@ async function importFile(file) {
     const data = JSON.parse(await file.text());
     const pageCount = Array.isArray(data.pages) ? data.pages.length : 0;
     const question = Array.isArray(data.albums)
-      ? `파일 안의 앨범 ${data.albums.length}개(페이지 ${pageCount}장)를 책장에 넣을까요?\n(지금 있는 앨범과 페이지는 그대로 두고, 새 복사본으로 따로 추가해요)`
-      : `예전 방식으로 내보낸 파일이에요.\n페이지 ${pageCount}장을 새 앨범으로 불러올까요?\n(지금 있는 페이지는 그대로 두고, 새 복사본으로 따로 추가해요)`;
+      ? t('io.confirm', '파일 안의 앨범 {a}개(페이지 {p}장)를 책장에 넣을까요?\n(지금 있는 앨범과 페이지는 그대로 두고, 새 복사본으로 따로 추가해요)', { a: data.albums.length, p: pageCount })
+      : t('io.confirmOld', '예전 방식으로 내보낸 파일이에요.\n페이지 {p}장을 새 앨범으로 불러올까요?\n(지금 있는 페이지는 그대로 두고, 새 복사본으로 따로 추가해요)', { p: pageCount });
     if (!confirm(question)) return;
     const r = await storage.importData(data);
     toast(r.isOldFile
-      ? `예전 파일의 페이지 ${r.pages}장을 새 앨범으로 불러왔어요 📂`
-      : `앨범 ${r.albums}개, 페이지 ${r.pages}장을 불러왔어요 📂` + (r.copied ? ` (이미 있던 앨범 ${r.copied}개는 "(복사본)"으로)` : ''));
+      ? t('io.importedOld', '예전 파일의 페이지 {p}장을 새 앨범으로 불러왔어요 📂', { p: r.pages })
+      : t('io.imported', '앨범 {a}개, 페이지 {p}장을 불러왔어요 📂', { a: r.albums, p: r.pages }) + (r.copied ? t('io.copied', ' (이미 있던 앨범 {n}개는 "(복사본)"으로)', { n: r.copied }) : ''));
     if (confirmLeave()) await goShelf();
   } catch (err) {
-    toast(err instanceof SyntaxError ? '파일을 읽을 수 없어요. 포토북 .json 파일인지 확인해 주세요.' : err.message);
+    toast(err instanceof SyntaxError ? t('io.badFile', '파일을 읽을 수 없어요. 포토북 .json 파일인지 확인해 주세요.') : err.message);
   }
 }
 
@@ -216,7 +216,7 @@ function init() {
   applyI18n();   // 🌐 화면 글씨를 고른 언어로 (가장 먼저)
   initEditor({
     onSaved: async (page) => {
-      toast('페이지를 저장했어요 💖');
+      toast(t('editor.saved', '페이지를 저장했어요 💖'));
       askPersist(); // 저장 버튼을 누른 순간에 다시 요청 (일부 브라우저는 이때만 허락해요)
       await goAlbum(page.albumId, page.id);
     },
@@ -228,9 +228,9 @@ function init() {
     onMove: movePage,
     onPolaroid: (page) => openPolaroid(page),
     onDelete: async (page) => {
-      if (!confirm(`"${page.title}" 페이지를 지울까요? 되돌릴 수 없어요.`)) return;
+      if (!confirm(t('album.pageDeleteConfirm', '"{title}" 페이지를 지울까요? 되돌릴 수 없어요.', { title: page.title }))) return;
       await storage.deletePage(page.id);
-      toast('페이지를 지웠어요.');
+      toast(t('album.pageDeleted', '페이지를 지웠어요.'));
       await goAlbum(currentAlbum.id);
       updateStorageStatus();
     },

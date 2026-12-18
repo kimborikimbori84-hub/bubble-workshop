@@ -93,8 +93,10 @@ main { padding: 24px 16px 40px; }
   max-width: 1200px; margin: 0 auto; align-items: start;
 }
 .editor-main { display: flex; flex-direction: column; gap: 14px; }
+.editor-layout > * { min-width: 0; }   /* 휴대폰에서 날짜 칸 때문에 화면이 넓어지지 않게 */
 .meta-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.meta-row #titleInput { flex: 1; font-size: 1.2rem; }
+.meta-row #titleInput { flex: 1; font-size: 1.2rem; min-width: 0; }
+.meta-row #dateInput { max-width: 100%; min-width: 0; }
 
 .drop-zone {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;

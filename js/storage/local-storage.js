@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 // =============================================================
 // 브라우저 안(IndexedDB)에 포토북을 저장하는 코드
 //
@@ -61,7 +62,7 @@ function openDB() {
       };
       request.onerror = () => reject(request.error);
       request.onblocked = () => {
-        alert('다른 탭에 예전 포토북이 열려 있어요.\n그 탭을 닫고 이 페이지를 새로고침해 주세요.');
+        alert(t('store.otherTab', '다른 탭에 예전 포토북이 열려 있어요.\n그 탭을 닫고 이 페이지를 새로고침해 주세요.'));
       };
     });
   }
@@ -88,7 +89,7 @@ function upgrade(db, tx, oldVersion) {
       if (!page.albumId) {
         if (!firstAlbum) {
           const now = Date.now();
-          firstAlbum = { id: newId(), name: '내 첫 앨범', color: DEFAULT_COLOR, createdAt: now, updatedAt: now };
+          firstAlbum = { id: newId(), name: t('store.firstAlbum', '내 첫 앨범'), color: DEFAULT_COLOR, createdAt: now, updatedAt: now };
           albums.put(firstAlbum);
         }
         page.albumId = firstAlbum.id;
@@ -213,7 +214,7 @@ export const localStorageAdapter = {
   },
 
   async savePage(page) {
-    if (!page.albumId) throw new Error('페이지가 들어갈 앨범이 정해지지 않았어요.');
+    if (!page.albumId) throw new Error(t('store.noAlbum', '페이지가 들어갈 앨범이 정해지지 않았어요.'));
     // 저장소에서 꺼냈던 사진을 다시 넣을 때도 메모리 속 새 Blob으로 넣어요 (Safari 대비)
     const photo = await freshPhoto(page.photo);
     const tx = await transaction(PAGES, 'readwrite');
@@ -235,8 +236,8 @@ export const localStorageAdapter = {
       wait(readTx.objectStore(ALBUMS).get(albumId)),
       wait(readTx.objectStore(PAGES).get(pageId)),
     ]);
-    if (!target) throw new Error('옮길 앨범을 찾지 못했어요.');
-    if (!original) throw new Error('페이지를 찾지 못했어요.');
+    if (!target) throw new Error(t('store.noTarget', '옮길 앨범을 찾지 못했어요.'));
+    if (!original) throw new Error(t('store.noPage', '페이지를 찾지 못했어요.'));
     const photo = await freshPhoto(original.photo);
     // 2) 그다음 앨범 이름표만 바꿔서 저장해요. 사진 내용은 그대로예요.
     const tx = await transaction(PAGES, 'readwrite');
@@ -257,7 +258,7 @@ export const localStorageAdapter = {
 
   async exportAlbum(albumId) {
     const album = await this.getAlbum(albumId);
-    if (!album) throw new Error('앨범을 찾지 못했어요.');
+    if (!album) throw new Error(t('store.noAlbumFound', '앨범을 찾지 못했어요.'));
     return buildExport([album], await this.listPages(albumId));
   },
 
@@ -269,7 +270,7 @@ export const localStorageAdapter = {
   // 돌려주는 값: { albums: 추가한 앨범 수, pages: 추가한 페이지 수, isOldFile, copied: 원래 것과 겹쳐서 복사본이 된 앨범 수 }
   async importData(data) {
     if (!data || data.format !== EXPORT_FORMAT || !Array.isArray(data.pages)) {
-      throw new Error('방울방울 앨범 파일이 아니에요.');
+      throw new Error(t('store.notOurFile', '방울방울 앨범 파일이 아니에요.'));
     }
     const isOldFile = !Array.isArray(data.albums);
     const now = Date.now();
@@ -284,16 +285,16 @@ export const localStorageAdapter = {
     if (isOldFile) {
       // 예전 파일(앨범 없던 시절)은 새 앨범 하나로 불러와요
       const d = new Date();
-      albums.push({ id: newId(), name: `불러온 앨범 (${d.getMonth() + 1}월 ${d.getDate()}일)`, color: '#e5dcff', createdAt: now, updatedAt: now });
+      albums.push({ id: newId(), name: t('store.importedOn', '불러온 앨범 ({m}월 {d}일)', { m: d.getMonth() + 1, d: d.getDate() }), color: '#e5dcff', createdAt: now, updatedAt: now });
     } else {
       for (const a of data.albums) {
         if (!a || !a.id || idMap.has(a.id)) continue;
-        const name = String(a.name || '이름 없는 앨범');
+        const name = String(a.name || t('store.noName', '이름 없는 앨범'));
         const already = existingIds.has(a.id);
         if (already) copied++;
         const album = {
           id: newId(),
-          name: already ? `${name} (복사본)` : name,
+          name: already ? `${name} ${t('store.copy', '(복사본)')}` : name,
           color: a.color || DEFAULT_COLOR,
           createdAt: now + albums.length, // 파일 속 순서대로 책장 끝에 꽂히게
           updatedAt: now,
@@ -310,7 +311,7 @@ export const localStorageAdapter = {
       let albumId = isOldFile ? albums[0].id : idMap.get(p.albumId);
       if (!albumId) {
         if (!fallback) {
-          fallback = { id: newId(), name: '불러온 앨범', color: '#e5dcff', createdAt: now, updatedAt: now };
+          fallback = { id: newId(), name: t('store.imported', '불러온 앨범'), color: '#e5dcff', createdAt: now, updatedAt: now };
           albums.push(fallback);
         }
         albumId = fallback.id;

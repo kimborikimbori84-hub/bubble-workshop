@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // =============================================================
 // 🖼️ 사진이 깨지면 다시 불러오기
 // Safari는 저장소(IndexedDB)에서 꺼낸 사진을 처음에 가끔 못 읽어요(물음표).
@@ -36,8 +37,9 @@ function showFallback(img) {
   const note = document.createElement('span');
   note.className = 'photo-fallback';
   note.setAttribute('role', 'img');
-  note.setAttribute('aria-label', '사진을 불러오는 중이야');
-  note.innerHTML = '<span class="pf-bubble">🫧</span><span class="pf-text">사진을 불러오는 중이야</span>';
+  const loadingText = t('photo.loading', '사진을 불러오는 중이야');
+  note.setAttribute('aria-label', loadingText);
+  note.innerHTML = `<span class="pf-bubble">🫧</span><span class="pf-text">${loadingText}</span>`;
   box.append(note);
 }
 

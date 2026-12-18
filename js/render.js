@@ -4,6 +4,7 @@
 // 그래서 사진이 작게 보이든 크게 보이든 같은 자리에 놓여요.
 // size: 스티커는 "사진 너비 대비 스티커 너비", 글씨는 "사진 너비 대비 글자 크기".
 
+import { t } from './i18n.js';
 import { getStickerSVG } from './stickers.js';
 
 export function createItemEl(item) {
@@ -42,7 +43,7 @@ export function renderStage(stage, page, photoUrl) {
   const img = document.createElement('img');
   img.className = 'stage-photo';
   img.src = photoUrl;
-  img.alt = page.title || '사진';
+  img.alt = page.title || t('photo.alt', '사진');
   img.draggable = false;
   stage.append(img);
   for (const item of page.items) stage.append(createItemEl(item));

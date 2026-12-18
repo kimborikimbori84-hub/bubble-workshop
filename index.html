@@ -250,8 +250,8 @@
 
     <!-- 📚 책장 화면 -->
     <section id="view-shelf" class="view" hidden>
-      <h2 class="shelf-title">📚 내 책장</h2>
-      <p id="shelfHint" class="shelf-hint" hidden>아직 앨범이 없어요. ➕ 새 앨범을 눌러 첫 앨범을 만들어 보세요!</p>
+      <h2 class="shelf-title" data-i18n="album.shelfTitle">📚 내 책장</h2>
+      <p id="shelfHint" class="shelf-hint" data-i18n="album.shelfEmpty" hidden>아직 앨범이 없어요. ➕ 새 앨범을 눌러 첫 앨범을 만들어 보세요!</p>
       <div class="bookcase-wrap">
         <div id="shelf" class="bookcase"></div>
         <!-- 책장 옆 초록 격자 문 (장식) -->
@@ -262,34 +262,34 @@
     <!-- 📖 앨범 하나 보기 화면 -->
     <section id="view-book" class="view" hidden>
       <div class="album-bar" id="albumBar">
-        <button class="btn small" id="backToShelfBtn">◀ 책장</button>
+        <button class="btn small" id="backToShelfBtn" data-i18n="album.backShelf">◀ 책장</button>
         <h2 class="album-title"><span class="album-dot"></span><span id="albumTitle"></span></h2>
         <div class="album-bar-actions">
-          <button class="btn btn-pink" id="newPageBtn">➕ 새 페이지</button>
-          <button class="btn small" id="editAlbumBtn">✏️ 이름·색 바꾸기</button>
-          <button class="btn small" id="exportAlbumBtn">💾 이 앨범 내보내기</button>
-          <button class="btn small btn-danger" id="deleteAlbumBtn">🗑️ 앨범 지우기</button>
+          <button class="btn btn-pink" id="newPageBtn" data-i18n="album.newPage">➕ 새 페이지</button>
+          <button class="btn small" id="editAlbumBtn" data-i18n="album.editAlbum">✏️ 이름·색 바꾸기</button>
+          <button class="btn small" id="exportAlbumBtn" data-i18n="album.exportAlbum">💾 이 앨범 내보내기</button>
+          <button class="btn small btn-danger" id="deleteAlbumBtn" data-i18n="album.deleteAlbum">🗑️ 앨범 지우기</button>
         </div>
       </div>
 
       <div id="bookEmpty" class="card empty" hidden>
         <div class="empty-emoji">📷</div>
-        <p>이 앨범은 아직 비어 있어요.<br>첫 번째 추억을 꾸며 볼까요?</p>
-        <button class="btn btn-pink big" id="emptyNewPageBtn">✏️ 첫 페이지 만들기</button>
+        <p data-i18n-html="album.emptyText">이 앨범은 아직 비어 있어요.<br>첫 번째 추억을 꾸며 볼까요?</p>
+        <button class="btn btn-pink big" id="emptyNewPageBtn" data-i18n="album.firstPage">✏️ 첫 페이지 만들기</button>
       </div>
 
       <div id="bookWrap" hidden>
         <div class="book" id="book"></div>
         <div class="book-controls">
-          <button class="btn round" id="prevBtn" aria-label="이전 페이지">◀</button>
+          <button class="btn round" id="prevBtn" aria-label="이전 페이지" data-i18n-attr="aria-label:album.prev">◀</button>
           <span id="pageNum" class="page-num"></span>
-          <button class="btn round" id="nextBtn" aria-label="다음 페이지">▶</button>
+          <button class="btn round" id="nextBtn" aria-label="다음 페이지" data-i18n-attr="aria-label:album.next">▶</button>
         </div>
         <div class="book-actions">
-          <button class="btn" id="editPageBtn">✏️ 이 페이지 고치기</button>
-          <button class="btn btn-yellow" id="polaroidBtn">🖼️ 인화하기</button>
-          <button class="btn" id="movePageBtn">📦 다른 앨범으로 옮기기</button>
-          <button class="btn btn-danger" id="deletePageBtn">🗑️ 이 페이지 지우기</button>
+          <button class="btn" id="editPageBtn" data-i18n="album.editPage">✏️ 이 페이지 고치기</button>
+          <button class="btn btn-yellow" id="polaroidBtn" data-i18n="album.polaroid">🖼️ 인화하기</button>
+          <button class="btn" id="movePageBtn" data-i18n="album.movePage">📦 다른 앨범으로 옮기기</button>
+          <button class="btn btn-danger" id="deletePageBtn" data-i18n="album.deletePage">🗑️ 이 페이지 지우기</button>
         </div>
       </div>
     </section>
@@ -299,16 +299,16 @@
       <div class="editor-layout">
         <div class="card editor-main">
           <div class="meta-row">
-            <input id="titleInput" class="input" placeholder="제목을 적어 주세요" maxlength="40">
+            <input id="titleInput" class="input" placeholder="제목을 적어 주세요" data-i18n-attr="placeholder:editor.titlePh" maxlength="40">
             <input id="dateInput" class="input" type="date">
           </div>
 
           <div id="dropZone" class="drop-zone">
             <span class="drop-emoji">🖼️</span>
-            <span>사진을 고르거나, 바로 찍거나,<br>여기로 사진을 끌어다 놓으세요</span>
+            <span data-i18n-html="editor.drop">사진을 고르거나, 바로 찍거나,<br>여기로 사진을 끌어다 놓으세요</span>
             <div class="drop-buttons">
-              <button type="button" class="btn btn-mint big" id="pickPhotoBtn">🖼️ 사진 고르기</button>
-              <button type="button" class="btn btn-yellow big" id="takePhotoBtn">📷 사진 찍기</button>
+              <button type="button" class="btn btn-mint big" id="pickPhotoBtn" data-i18n="editor.pick">🖼️ 사진 고르기</button>
+              <button type="button" class="btn btn-yellow big" id="takePhotoBtn" data-i18n="editor.take">📷 사진 찍기</button>
             </div>
           </div>
           <input type="file" id="photoInput" accept="image/*" hidden>
@@ -316,34 +316,34 @@
           <div id="stageWrap" class="stage-wrap" hidden>
             <div id="stage" class="stage"></div>
           </div>
-          <p class="tip">💡 끌어서 옮기고, 분홍 ↻ 손잡이로 크기와 방향을 바꿔요.</p>
+          <p class="tip" data-i18n="editor.tip">💡 끌어서 옮기고, 분홍 ↻ 손잡이로 크기와 방향을 바꿔요.</p>
         </div>
 
         <aside class="card editor-side">
-          <h3>✍️ 글씨</h3>
+          <h3 data-i18n="editor.textHead">✍️ 글씨</h3>
           <div class="row">
-            <input id="textInput" class="input" placeholder="글씨를 입력하세요" maxlength="60">
-            <button class="btn btn-mint" id="addTextBtn">추가</button>
+            <input id="textInput" class="input" placeholder="글씨를 입력하세요" data-i18n-attr="placeholder:editor.textPh" maxlength="60">
+            <button class="btn btn-mint" id="addTextBtn" data-i18n="editor.add">추가</button>
           </div>
           <p class="hint" id="textHint">글씨를 고르면 여기서 바로 고칠 수 있어요.</p>
           <div id="colorRow" class="color-row"></div>
 
-          <h3>🎀 스티커</h3>
-          <div id="stickerTabs" class="sticker-tabs" role="tablist" aria-label="스티커 종류"></div>
+          <h3 data-i18n="editor.stickerHead">🎀 스티커</h3>
+          <div id="stickerTabs" class="sticker-tabs" role="tablist" aria-label="스티커 종류" data-i18n-attr="aria-label:editor.stickerKinds"></div>
           <div id="stickerTray" class="sticker-tray" role="tabpanel"></div>
 
           <div id="selectedTools" class="selected-tools" hidden>
-            <button class="btn small" id="frontBtn">⬆️ 맨 앞으로</button>
-            <button class="btn small btn-danger" id="deleteItemBtn">🗑️ 지우기</button>
+            <button class="btn small" id="frontBtn" data-i18n="editor.front">⬆️ 맨 앞으로</button>
+            <button class="btn small btn-danger" id="deleteItemBtn" data-i18n="editor.delete">🗑️ 지우기</button>
           </div>
 
           <div class="side-bottom">
             <div class="row" id="photoChangeRow">
-              <button class="btn small grow" id="changePhotoBtn">🖼️ 사진 바꾸기</button>
-              <button class="btn small grow btn-yellow" id="retakePhotoBtn">📷 다시 찍기</button>
+              <button class="btn small grow" id="changePhotoBtn" data-i18n="editor.changePhoto">🖼️ 사진 바꾸기</button>
+              <button class="btn small grow btn-yellow" id="retakePhotoBtn" data-i18n="editor.retake">📷 다시 찍기</button>
             </div>
-            <button class="btn btn-pink big" id="savePageBtn">💖 페이지 저장</button>
-            <button class="btn small" id="cancelEditBtn">취소</button>
+            <button class="btn btn-pink big" id="savePageBtn" data-i18n="editor.save">💖 페이지 저장</button>
+            <button class="btn small" id="cancelEditBtn" data-i18n="common.cancel">취소</button>
           </div>
         </aside>
       </div>
@@ -351,30 +351,30 @@
   </main>
 
   <!-- 📷 카메라 창 -->
-  <dialog id="cameraDialog" class="camera-dialog" aria-label="사진 찍기">
+  <dialog id="cameraDialog" class="camera-dialog" aria-label="사진 찍기" data-i18n-attr="aria-label:cam.title">
     <div class="cam-head">
-      <h3>📷 사진 찍기</h3>
-      <button type="button" class="btn round small" id="camCloseBtn" aria-label="닫기">✕</button>
+      <h3 data-i18n="cam.head">📷 사진 찍기</h3>
+      <button type="button" class="btn round small" id="camCloseBtn" aria-label="닫기" data-i18n-attr="aria-label:common.close">✕</button>
     </div>
     <div class="cam-view">
       <video id="camVideo" playsinline muted autoplay></video>
-      <img id="camShot" alt="찍은 사진" hidden>
+      <img id="camShot" alt="찍은 사진" data-i18n-attr="alt:cam.shotAlt" hidden>
       <div id="camCountdown" class="cam-countdown"></div>
       <div id="camFlash" class="cam-flash"></div>
       <div id="camMessage" class="cam-message" hidden></div>
     </div>
     <div class="cam-actions">
       <div id="camLiveActions" class="cam-row">
-        <button type="button" class="btn" id="camSwitchBtn" hidden>🔁 카메라 바꾸기</button>
-        <button type="button" class="btn btn-pink big" id="camShootBtn">📸 찍기</button>
+        <button type="button" class="btn" id="camSwitchBtn" data-i18n="cam.switch" hidden>🔁 카메라 바꾸기</button>
+        <button type="button" class="btn btn-pink big" id="camShootBtn" data-i18n="cam.shoot">📸 찍기</button>
       </div>
       <div id="camReviewActions" class="cam-row" hidden>
-        <button type="button" class="btn big" id="camRetakeBtn">🔄 다시 찍기</button>
-        <button type="button" class="btn btn-pink big" id="camUseBtn">💖 이 사진 쓰기</button>
+        <button type="button" class="btn big" id="camRetakeBtn" data-i18n="cam.retake">🔄 다시 찍기</button>
+        <button type="button" class="btn btn-pink big" id="camUseBtn" data-i18n="cam.use">💖 이 사진 쓰기</button>
       </div>
       <div id="camErrorActions" class="cam-row" hidden>
-        <button type="button" class="btn" id="camRetryBtn">🔄 다시 시도</button>
-        <button type="button" class="btn btn-mint" id="camPickBtn">🖼️ 대신 사진 고르기</button>
+        <button type="button" class="btn" id="camRetryBtn" data-i18n="cam.retry">🔄 다시 시도</button>
+        <button type="button" class="btn btn-mint" id="camPickBtn" data-i18n="cam.pickInstead">🖼️ 대신 사진 고르기</button>
       </div>
     </div>
   </dialog>
@@ -385,14 +385,14 @@
     <div class="album-form">
       <div class="mini-cover" id="albumPreview"><span id="albumPreviewName">새 앨범</span></div>
       <div class="album-form-fields">
-        <label class="field-label" for="albumNameInput">앨범 이름</label>
-        <input id="albumNameInput" class="input" maxlength="30" placeholder="예) 우리 가족 여행">
-        <span class="field-label">표지 색</span>
+        <label class="field-label" for="albumNameInput" data-i18n="albumDlg.name">앨범 이름</label>
+        <input id="albumNameInput" class="input" maxlength="30" placeholder="예) 우리 가족 여행" data-i18n-attr="placeholder:albumDlg.namePh">
+        <span class="field-label" data-i18n="albumDlg.color">표지 색</span>
         <div id="albumColorRow" class="cover-colors"></div>
       </div>
     </div>
     <div class="cam-row dialog-buttons">
-      <button type="button" class="btn" id="albumCancelBtn">취소</button>
+      <button type="button" class="btn" id="albumCancelBtn" data-i18n="common.cancel">취소</button>
       <button type="button" class="btn btn-pink" id="albumOkBtn">만들기</button>
     </div>
   </dialog>
@@ -410,10 +410,10 @@
 
   <!-- 📦 페이지 옮기기 창 -->
   <dialog id="moveDialog" class="soft-dialog">
-    <h3>📦 어느 앨범으로 옮길까요?</h3>
+    <h3 data-i18n="move.title">📦 어느 앨범으로 옮길까요?</h3>
     <div id="moveList" class="move-list"></div>
     <div class="cam-row dialog-buttons">
-      <button type="button" class="btn" id="moveCancelBtn">취소</button>
+      <button type="button" class="btn" id="moveCancelBtn" data-i18n="common.cancel">취소</button>
     </div>
   </dialog>
 

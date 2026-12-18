@@ -1,5 +1,6 @@
 // 꾸미기 화면: 사진 올리기, 글씨/스티커 붙이기, 옮기기, 크기·방향 바꾸기, 저장
 
+import { t } from './i18n.js';
 import { storage } from './storage/index.js';
 import { resizeImage } from './image.js';
 import { getStickerSVG, STICKER_TABS, seasonOf, stickerIdsOf } from './stickers.js';
@@ -39,7 +40,7 @@ export function initEditor(cb) {
     b.className = 'sticker-tab';
     b.dataset.tab = tab.id;
     b.setAttribute('role', 'tab');
-    const [emoji, ...words] = tab.label.split(' ');
+    const [emoji, ...words] = t(`editor.tab.${tab.id}`, tab.label).split(' ');
     b.innerHTML = `<span class="st-emoji" aria-hidden="true">${emoji}</span><span class="st-name">${words.join(' ')}</span>`;
     b.title = words.join(' ');
     b.setAttribute('aria-label', words.join(' '));
@@ -122,7 +123,7 @@ function showStickerTab(tabId) {
     tray.append(b);
   }
   if (tabId === 'bloom' && !tray.children.length) {
-    tray.innerHTML = '<p class="sticker-empty">🌱 화분 방에서 꽃을 피우면 여기에 꽃 스티커가 생겨요!</p>';
+    tray.innerHTML = `<p class="sticker-empty">${t('editor.bloomEmpty', '🌱 화분 방에서 꽃을 피우면 여기에 꽃 스티커가 생겨요!')}</p>`;
   }
   tray.scrollTop = 0;
 }
@@ -142,14 +143,14 @@ export function openEditor(existing, albumId) {
 
 async function loadPhoto(file) {
   try {
-    toast('사진을 줄이는 중이에요… ⏳');
+    toast(t('editor.shrinking', '사진을 줄이는 중이에요… ⏳'));
     const { blob, width, height } = await resizeImage(file);
     page.photo = blob;
     page.width = width;
     page.height = height;
     dirty = true;
     renderEditor();
-    toast(`사진을 올렸어요! (${width}×${height}, ${Math.round(blob.size / 1024)}KB)`);
+    toast(t('editor.uploaded', '사진을 올렸어요! ({w}×{h}, {kb}KB)', { w: width, h: height, kb: Math.round(blob.size / 1024) }));
   } catch (err) {
     toast(err.message);
   }
@@ -173,8 +174,8 @@ function renderEditor() {
 
 function addHandles(el) {
   el.insertAdjacentHTML('beforeend',
-    '<button class="handle handle-delete" data-handle="delete" title="지우기">×</button>' +
-    '<button class="handle handle-resize" data-handle="resize" title="크기/방향">↻</button>');
+    '<button class="handle handle-delete" data-handle="delete" title="' + t('editor.deleteHandle', '지우기') + '">×</button>' +
+    '<button class="handle handle-resize" data-handle="resize" title="' + t('editor.resize', '크기/방향') + '">↻</button>');
 }
 
 const findItem = (id) => page.items.find((i) => i.id === id);
@@ -191,7 +192,7 @@ function refreshItem(item) {
 }
 
 function appendItem(item) {
-  if (!page.photo) { toast('먼저 사진을 골라 주세요 🖼️'); return; }
+  if (!page.photo) { toast(t('editor.needPhoto', '먼저 사진을 골라 주세요 🖼️')); return; }
   page.items.push(item);
   const el = createItemEl(item);
   addHandles(el);
@@ -201,7 +202,7 @@ function appendItem(item) {
 }
 
 function addText() {
-  const text = $('textInput').value.trim() || '안녕!';
+  const text = $('textInput').value.trim() || t('editor.defaultText', '안녕!');
   appendItem({ id: uid(), type: 'text', text, color: currentColor, x: 0.5, y: 0.5, size: 0.08, rotation: 0 });
 }
 
@@ -240,13 +241,13 @@ function select(id) {
 function updateSelectionUI() {
   $('stage').querySelectorAll('.item').forEach((el) => el.classList.toggle('selected', el.dataset.id === selectedId));
   $('selectedTools').hidden = !selectedId;
-  const t = selectedText();
-  if (t) {
-    $('textInput').value = t.text;
-    $('textHint').textContent = '✏️ 고른 글씨를 고치는 중이에요. (빈 곳을 누르면 새 글씨 모드)';
+  const sel = selectedText();
+  if (sel) {
+    $('textInput').value = sel.text;
+    $('textHint').textContent = t('editor.editingText', '✏️ 고른 글씨를 고치는 중이에요. (빈 곳을 누르면 새 글씨 모드)');
   } else {
     if ($('textHint').textContent.startsWith('✏️')) $('textInput').value = '';
-    $('textHint').textContent = '글씨를 고르면 여기서 바로 고칠 수 있어요.';
+    $('textHint').textContent = t('editor.textHint', '글씨를 고르면 여기서 바로 고칠 수 있어요.');
   }
 }
 
@@ -298,8 +299,8 @@ function setupPointer(stage) {
 }
 
 async function save() {
-  if (!page.photo) { toast('먼저 사진을 골라 주세요 🖼️'); return; }
-  page.title = $('titleInput').value.trim() || '제목 없는 하루';
+  if (!page.photo) { toast(t('editor.needPhoto', '먼저 사진을 골라 주세요 🖼️')); return; }
+  page.title = $('titleInput').value.trim() || t('editor.untitled', '제목 없는 하루');
   page.date = $('dateInput').value || todayStr();
   const btn = $('savePageBtn');
   btn.disabled = true;
@@ -310,8 +311,8 @@ async function save() {
   } catch (err) {
     console.error(err);
     toast(err.name === 'QuotaExceededError'
-      ? '저장 공간이 꽉 찼어요 😢 내보내기로 백업하고 페이지를 정리해 주세요.'
-      : '저장하지 못했어요: ' + err.message);
+      ? t('editor.full', '저장 공간이 꽉 찼어요 😢 내보내기로 백업하고 페이지를 정리해 주세요.')
+      : t('editor.saveFail', '저장하지 못했어요: ') + err.message);
   } finally {
     btn.disabled = false;
   }

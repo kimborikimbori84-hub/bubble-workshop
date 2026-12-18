@@ -7,19 +7,20 @@
 // - 저장 데이터는 절대 바꾸지 않아요 (읽기만 해요)
 // =============================================================
 
+import { t, CANVAS_FONT, CANVAS_FONT_NAME } from './i18n.js';
 import { storage } from './storage/index.js';
 import { getStickerSVG } from './stickers.js';
 import { toast, formatDate } from './util.js';
 
 const FRAME_KEY = 'bubble-polaroid-frame';
 const FRAMES = [
-  { name: '흰색', value: '#ffffff' },
-  { name: '딸기우유', value: '#ffd6e0' },
-  { name: '민트', value: '#c9f2e0' },
-  { name: '바나나', value: '#fff3b8' },
-  { name: '라벤더', value: '#e4dbff' },
-  { name: '소다', value: '#d6ebff' },
-  { name: '복숭아', value: '#ffe0cc' },
+  { id: 'white', name: '흰색', value: '#ffffff' },
+  { id: 'milk', name: '딸기우유', value: '#ffd6e0' },
+  { id: 'mint', name: '민트', value: '#c9f2e0' },
+  { id: 'banana', name: '바나나', value: '#fff3b8' },
+  { id: 'lavender', name: '라벤더', value: '#e4dbff' },
+  { id: 'soda', name: '소다', value: '#d6ebff' },
+  { id: 'peach', name: '복숭아', value: '#ffe0cc' },
 ];
 const INK = '#5b4b5a';
 const PHOTO_SHORT = 1600; // 사진 짧은 쪽 크기
@@ -55,7 +56,7 @@ export async function openPolaroid(pageRef) {
       saveBtn.disabled = shareBtn.disabled = false;
     } catch (e) {
       console.error(e);
-      toast('앗, 인화하다가 문제가 생겼어요 😢');
+      toast(t('polaroid.fail', '앗, 인화하다가 문제가 생겼어요 😢'));
     } finally {
       if (my === token) preview.classList.remove('loading');
     }
@@ -67,8 +68,9 @@ export async function openPolaroid(pageRef) {
     b.type = 'button';
     b.className = 'cover-color' + (f.value === frame ? ' active' : '');
     b.style.background = f.value;
-    b.title = f.name;
-    b.setAttribute('aria-label', `테두리 ${f.name}`);
+    const fname = t(`polaroid.frame.${f.id}`, f.name);
+    b.title = fname;
+    b.setAttribute('aria-label', t('polaroid.frameLabel', '테두리 {name}', { name: fname }));
     b.addEventListener('click', () => {
       frame = f.value;
       localStorage.setItem(FRAME_KEY, frame);
@@ -92,14 +94,14 @@ export async function openPolaroid(pageRef) {
     document.body.append(a);
     a.click();
     a.remove();
-    toast('🖼️ 폴라로이드를 저장했어요!');
+    toast(t('polaroid.saved', '🖼️ 폴라로이드를 저장했어요!'));
   }, { signal: stop.signal });
   shareBtn.addEventListener('click', async () => {
     if (!blob) return;
     try {
-      await navigator.share({ files: [file()], title: page.title || '방울방울 폴라로이드' });
+      await navigator.share({ files: [file()], title: page.title || t('polaroid.shareTitle', '방울방울 폴라로이드') });
     } catch (e) {
-      if (e.name !== 'AbortError') toast('공유가 안 됐어요. 💾 저장하기로 저장해 주세요');
+      if (e.name !== 'AbortError') toast(t('polaroid.shareFail', '공유가 안 됐어요. 💾 저장하기로 저장해 주세요'));
     }
   }, { signal: stop.signal });
   dlg.querySelector('[data-act=close]').addEventListener('click', () => dlg.close(), { signal: stop.signal });
@@ -119,29 +121,29 @@ function buildDialog() {
   d.className = 'soft-dialog polaroid-dialog';
   d.id = 'polaroidDialog';
   d.innerHTML = `
-    <h3>🖼️ 폴라로이드 인화</h3>
-    <div class="polaroid-stage"><img class="polaroid-preview loading" alt="폴라로이드 미리 보기"></div>
-    <span class="field-label">테두리 색</span>
+    <h3>${t('polaroid.title', '🖼️ 폴라로이드 인화')}</h3>
+    <div class="polaroid-stage"><img class="polaroid-preview loading" alt="${t('polaroid.previewAlt', '폴라로이드 미리 보기')}"></div>
+    <span class="field-label">${t('polaroid.frameColor', '테두리 색')}</span>
     <div class="polaroid-colors cover-colors"></div>
-    <p class="polaroid-tip">📱 휴대폰에서는 사진을 길게 눌러 저장할 수도 있어요</p>
+    <p class="polaroid-tip">${t('polaroid.tip', '📱 휴대폰에서는 사진을 길게 눌러 저장할 수도 있어요')}</p>
     <div class="cam-row dialog-buttons">
-      <button type="button" class="btn" data-act="close">닫기</button>
-      <button type="button" class="btn btn-yellow" data-act="share" hidden>📤 공유하기</button>
-      <button type="button" class="btn btn-pink" data-act="save">💾 저장하기</button>
+      <button type="button" class="btn" data-act="close">${t('common.close', '닫기')}</button>
+      <button type="button" class="btn btn-yellow" data-act="share" hidden>${t('polaroid.share', '📤 공유하기')}</button>
+      <button type="button" class="btn btn-pink" data-act="save">${t('polaroid.save', '💾 저장하기')}</button>
     </div>`;
   document.body.append(d);
   return d;
 }
 
 function fileName(page) {
-  const safe = (page.title || '폴라로이드').replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim().slice(0, 40) || '폴라로이드';
+  const safe = (page.title || t('polaroid.file', '폴라로이드')).replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim().slice(0, 40) || '폴라로이드';
   return `${page.date || 'photo'}_${safe}.png`;
 }
 
 // ---------- 그리기 ----------
 export async function makePolaroid(page, frame) {
   // Jua 글씨체가 준비될 때까지 기다려요 (안 그러면 다른 글씨체로 그려져요)
-  try { await Promise.all([document.fonts.load('40px Jua', '방울가A1'), document.fonts.ready]); } catch { /* 없으면 기본 글씨체 */ }
+  try { await Promise.all([document.fonts.load('40px Jua', '방울가A1'), document.fonts.load(`40px "${CANVAS_FONT_NAME}"`, '방울あ泡A1'), document.fonts.ready]); } catch { /* 없으면 기본 글씨체 */ }
 
   const photo = await loadImage(page.photo);
   const ratio = (page.width && page.height) ? page.width / page.height : photo.naturalWidth / photo.naturalHeight;
@@ -189,18 +191,18 @@ export async function makePolaroid(page, frame) {
   g.fillStyle = ink;
   const title = page.title || '';
   let fs = Math.round(bottom * 0.26);
-  g.font = `${fs}px Jua, sans-serif`;
-  while (fs > 10 && g.measureText(title).width > PW * 0.92) { fs -= 2; g.font = `${fs}px Jua, sans-serif`; }
+  g.font = `${fs}px ${CANVAS_FONT}`;
+  while (fs > 10 && g.measureText(title).width > PW * 0.92) { fs -= 2; g.font = `${fs}px ${CANVAS_FONT}`; }
   g.fillText(title, cx, top + bottom * 0.42);
   if (page.date) {
     g.globalAlpha = 0.65;
-    g.font = `${Math.round(bottom * 0.13)}px Jua, sans-serif`;
+    g.font = `${Math.round(bottom * 0.13)}px ${CANVAS_FONT}`;
     g.fillText(formatDate(page.date), cx, top + bottom * 0.17);
   }
   g.globalAlpha = 0.5;
   g.textAlign = 'right';
-  g.font = `${Math.round(bottom * 0.1)}px Jua, sans-serif`;
-  g.fillText('🫧 방울방울 공방', W - side, top + bottom * 0.8);
+  g.font = `${Math.round(bottom * 0.1)}px ${CANVAS_FONT}`;
+  g.fillText('🫧 ' + t('site.name', '방울방울 공방'), W - side, top + bottom * 0.8);
   g.globalAlpha = 1;
 
   return new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG를 못 만들었어요'))), 'image/png'));
@@ -220,7 +222,7 @@ function drawText(g, item, PW, PH) {
   g.save();
   g.translate(item.x * PW, item.y * PH);
   g.rotate(((item.rotation || 0) * Math.PI) / 180);
-  g.font = `${fs}px Jua, sans-serif`;
+  g.font = `${fs}px ${CANVAS_FONT}`;
   g.textBaseline = 'middle';
   g.textAlign = 'left';
   const boxW = Math.max(...lines.map((l) => g.measureText(l).width));
@@ -267,7 +269,7 @@ async function drawSticker(g, item, PW, PH) {
       g.shadowColor = 'transparent';
       const k = size / 100; // 스티커 그림판(100×100) → 실제 크기
       for (const t of texts) {
-        g.font = `${t.fs * k}px Jua, sans-serif`;
+        g.font = `${t.fs * k}px ${CANVAS_FONT}`;
         g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillStyle = t.fill;
         g.fillText(t.text, (t.x - 50) * k, (t.y - 50) * k);

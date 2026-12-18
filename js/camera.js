@@ -8,6 +8,7 @@
 //   창을 닫을 때(✕, Esc), 사진을 쓸 때, 찍은 사진을 확인할 때, 다른 탭으로 갈 때
 // =============================================================
 
+import { t } from './i18n.js';
 import { $ } from './util.js';
 
 let stream = null;          // 지금 켜져 있는 카메라
@@ -94,7 +95,7 @@ async function startCamera() {
   stopCamera();
   clearShot();
   setMode('starting');
-  showMessage('카메라를 켜는 중이에요… 📷', '', false);
+  showMessage(t('cam.starting', '카메라를 켜는 중이에요… 📷'), '', false);
 
   if (!window.isSecureContext) return showError('insecure');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return showError('unsupported');
@@ -209,37 +210,37 @@ function usePhoto() {
 // ----- 문제가 생겼을 때 쉬운 말 안내 -----
 const ERRORS = {
   NotAllowedError: {
-    title: '🙈 카메라 사용을 허락하지 않았어요',
+    title: t('cam.err.denied', '🙈 카메라 사용을 허락하지 않았어요'),
     fix: [
-      '주소창 왼쪽의 🔒(또는 카메라 모양) 아이콘을 눌러요.',
-      '"카메라"를 <b>허용</b>으로 바꾼 뒤 [다시 시도]를 눌러요.',
-      'Mac이라면: 시스템 설정 → 개인정보 보호 및 보안 → 카메라에서 사용하는 브라우저를 켜 주세요.',
+      t('cam.err.denied.0', '주소창 왼쪽의 🔒(또는 카메라 모양) 아이콘을 눌러요.'),
+      t('cam.err.denied.1', '"카메라"를 <b>허용</b>으로 바꾼 뒤 [다시 시도]를 눌러요.'),
+      t('cam.err.denied.2', 'Mac이라면: 시스템 설정 → 개인정보 보호 및 보안 → 카메라에서 사용하는 브라우저를 켜 주세요.'),
     ],
   },
   NotFoundError: {
-    title: '🔍 카메라를 찾지 못했어요',
+    title: t('cam.err.none', '🔍 카메라를 찾지 못했어요'),
     fix: [
-      '카메라가 달린 기기인지, 외장 웹캠이면 잘 꽂혀 있는지 확인해요.',
-      '카메라가 없다면 [대신 사진 고르기]로 사진 파일을 올려 주세요.',
+      t('cam.err.none.0', '카메라가 달린 기기인지, 외장 웹캠이면 잘 꽂혀 있는지 확인해요.'),
+      t('cam.err.none.1', '카메라가 없다면 [대신 사진 고르기]로 사진 파일을 올려 주세요.'),
     ],
   },
   NotReadableError: {
-    title: '😵 카메라를 켤 수 없어요',
+    title: t('cam.err.busy', '😵 카메라를 켤 수 없어요'),
     fix: [
-      '다른 앱(Zoom, FaceTime, 다른 브라우저 탭 등)이 카메라를 쓰고 있을 수 있어요. 그 앱을 끄고 [다시 시도]를 눌러요.',
-      '그래도 안 되면 브라우저를 껐다 켜 보세요.',
+      t('cam.err.busy.0', '다른 앱(Zoom, FaceTime, 다른 브라우저 탭 등)이 카메라를 쓰고 있을 수 있어요. 그 앱을 끄고 [다시 시도]를 눌러요.'),
+      t('cam.err.busy.1', '그래도 안 되면 브라우저를 껐다 켜 보세요.'),
     ],
   },
   insecure: {
-    title: '🔐 안전한 주소에서만 카메라를 쓸 수 있어요',
+    title: t('cam.err.insecure', '🔐 안전한 주소에서만 카메라를 쓸 수 있어요'),
     fix: [
-      'index.html을 더블클릭해서 열면 카메라가 막혀요.',
-      'VS Code의 Live Server(http://127.0.0.1…)나 GitHub Pages(https://…) 주소로 열어 주세요.',
+      t('cam.err.insecure.0', 'index.html을 더블클릭해서 열면 카메라가 막혀요.'),
+      t('cam.err.insecure.1', 'VS Code의 Live Server(http://127.0.0.1…)나 GitHub Pages(https://…) 주소로 열어 주세요.'),
     ],
   },
   unsupported: {
-    title: '🧩 이 브라우저는 카메라 기능을 지원하지 않아요',
-    fix: ['크롬, 사파리, 엣지, 파이어폭스 최신 버전으로 열어 주세요.'],
+    title: t('cam.err.unsupported', '🧩 이 브라우저는 카메라 기능을 지원하지 않아요'),
+    fix: [t('cam.err.unsupported.0', '크롬, 사파리, 엣지, 파이어폭스 최신 버전으로 열어 주세요.')],
   },
 };
 ERRORS.SecurityError = ERRORS.NotAllowedError;
@@ -252,8 +253,8 @@ ERRORS.TrackStartError = ERRORS.NotReadableError;
 function showError(name) {
   stopCamera();
   const e = ERRORS[name] || {
-    title: '😢 카메라에 문제가 생겼어요',
-    fix: ['[다시 시도]를 눌러 보거나, 페이지를 새로고침해 주세요.'],
+    title: t('cam.err.other', '😢 카메라에 문제가 생겼어요'),
+    fix: [t('cam.err.other.0', '[다시 시도]를 눌러 보거나, 페이지를 새로고침해 주세요.')],
   };
   setMode('error');
   showMessage(e.title, '<ol>' + e.fix.map((f) => `<li>${f}</li>`).join('') + '</ol>', true);
