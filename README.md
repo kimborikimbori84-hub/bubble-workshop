@@ -30,6 +30,7 @@
 | `js/rooms/stars/stars-room.js` | 🌌 별자리 방 (밤하늘·별 잇기·진짜 별자리·별똥별·하늘 사진) |
 | `js/rooms/pot/pot-room.js` | 🌱 화분 방 (씨앗 심기·하루 한 번 물 주기·꽃 기념 도감). 꽃 그림은 `js/stickers.js` |
 | `js/rooms/fortune/fortune-room.js` | 🔮 오늘의 운세 방 (포춘 쿠키·하루 한 번 운세·카드 사진). 문장/색/아이템 목록도 여기 |
+| `js/rooms/claw/claw-room.js` | 🧸 인형 뽑기 방 (집게·등급 5단계·하루 10번·내 인형 선반). 인형/확률 목록도 여기 |
 | `js/photo-retry.js` | 🖼️ 깨진 사진 다시 불러오기 (안전망) |
 | `bugs.md` | 🐞 고친 버그 기록 (새 버그는 맨 아래에 추가) |
 | `js/shelf.js` | 📚 책장 화면 (나무 선반에 책등으로 꽂힌 앨범, 꺼내서 펼치는 효과) |

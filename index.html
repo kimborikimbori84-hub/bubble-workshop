@@ -52,6 +52,12 @@
         <span class="room-chip">🔮 오늘의 운세 방</span>
         <button class="btn" id="fortuneSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
       </span>
+
+      <!-- 🧸 인형 뽑기 방에 있을 때만 보이는 버튼들 -->
+      <span class="room-nav" data-room-nav="claw" hidden>
+        <span class="room-chip">🧸 인형 뽑기 방</span>
+        <button class="btn" id="clawSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
+      </span>
     </nav>
   </header>
 
@@ -201,6 +207,31 @@
         <button type="button" class="btn" id="fortunePhotoBtn">📷 운세 카드 저장</button>
         <button type="button" class="btn" id="fortuneShareBtn" hidden>📤 공유하기</button>
       </div>
+    </section>
+
+    <!-- 🧸 인형 뽑기 방 -->
+    <section id="view-claw" class="view claw-room" hidden>
+      <div class="claw-top">
+        <p class="claw-coins" id="clawCoins" aria-live="polite"></p>
+      </div>
+      <div class="claw-machine" id="clawStage">
+        <canvas class="claw-canvas" id="clawCanvas" aria-label="인형 뽑기 기계. 왼쪽 오른쪽 버튼으로 집게를 옮기고 내리기 버튼으로 뽑아요"></canvas>
+        <p class="claw-msg" id="clawMsg" aria-live="polite"></p>
+      </div>
+      <div class="claw-pad">
+        <button type="button" class="claw-btn" id="clawLeft" aria-label="집게 왼쪽으로">⬅️</button>
+        <button type="button" class="claw-btn claw-go" id="clawGo" aria-label="집게 내리기">🔽</button>
+        <button type="button" class="claw-btn" id="clawRight" aria-label="집게 오른쪽으로">➡️</button>
+      </div>
+      <p class="toy-hint">👆 ⬅️ ➡️ 를 꾹 눌러 집게를 옮기고 🔽 로 뽑아요. 컴퓨터는 키보드 ← → 와 스페이스바(또는 ↓)도 돼요. 인형 가운데를 노리면 잘 잡혀요!</p>
+      <div class="claw-shelf-wrap">
+        <h3 class="star-mine-title">🧸 내 인형 선반 <span id="clawShelfCount"></span></h3>
+        <div class="claw-shelf" id="clawShelf"></div>
+      </div>
+      <details class="claw-odds">
+        <summary>📊 등급별 확률 보기</summary>
+        <div id="clawOdds"></div>
+      </details>
     </section>
 
     <!-- 🧸 장난감 하나 놀기 -->

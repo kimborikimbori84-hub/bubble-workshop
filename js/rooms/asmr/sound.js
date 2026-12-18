@@ -16,7 +16,7 @@ let muted = localStorage.getItem(SAVE_KEY) === 'off';
 const listeners = new Set();
 
 // 테스트용: 소리를 몇 번 냈는지 세어 둬요
-export const stats = { puff: 0, squelch: 0, sigh: 0, stretch: 0, chak: 0, pop: 0, crack: 0, tok: 0, land: 0, pour: 0, bbok: 0, bbuk: 0, bbak: 0, swish: 0, keyDown: 0, keyUp: 0, sandCut: 0, sandPress: 0, sandCrumble: 0, sandPack: 0, chime: 0, ting: 0, water: 0 };
+export const stats = { puff: 0, squelch: 0, sigh: 0, stretch: 0, chak: 0, pop: 0, crack: 0, tok: 0, land: 0, pour: 0, bbok: 0, bbuk: 0, bbak: 0, swish: 0, keyDown: 0, keyUp: 0, sandCut: 0, sandPress: 0, sandCrumble: 0, sandPack: 0, chime: 0, ting: 0, water: 0, clawMove: 0, clawDown: 0, clawGrab: 0, clawDrop: 0, fanfare: 0 };
 
 function audio() {
   if (!ac) {
@@ -393,5 +393,69 @@ export function water() {
     const tt = t + 0.1 + i * 0.1 + Math.random() * 0.05;
     const f = 700 + Math.random() * 700;
     tone(tt, 0.08, { from: f, to: f * 1.6, gain: 0.05 });
+  }
+}
+
+// ---------- 🧸 인형 뽑기 소리 ----------
+// "위잉": 집게가 옆으로 움직일 때 (짧게, 꾹 누르는 동안 여러 번)
+export function clawMove() {
+  stats.clawMove++;
+  if (!ready()) return;
+  const t = ac.currentTime;
+  tone(t, 0.16, { wave: 'triangle', from: 210, to: 230, gain: 0.04, attack: 0.02 });
+  noise(t, 0.16, { type: 'bandpass', from: 900, to: 950, q: 3, gain: 0.03, attack: 0.02 });
+}
+// "지이잉": 집게가 내려갈 때 (음이 내려가요)
+export function clawDown(dur = 0.9) {
+  stats.clawDown++;
+  if (!ready()) return;
+  const t = ac.currentTime;
+  tone(t, dur, { wave: 'triangle', from: 320, to: 170, gain: 0.05, attack: 0.05 });
+  noise(t, dur, { type: 'bandpass', from: 1200, to: 700, q: 2.5, gain: 0.03, attack: 0.05 });
+}
+// "철컥": 집게가 오므라들 때
+export function clawGrab() {
+  stats.clawGrab++;
+  if (!ready()) return;
+  const t = ac.currentTime;
+  noise(t, 0.05, { type: 'highpass', from: 3000, to: 2000, q: 1, gain: 0.25, attack: 0.002 });
+  tone(t, 0.08, { wave: 'square', from: 900, to: 500, gain: 0.05, attack: 0.002 });
+  noise(t + 0.07, 0.04, { type: 'highpass', from: 2500, to: 1800, q: 1, gain: 0.16, attack: 0.002 });
+}
+// "뚝… 퐁": 인형이 떨어질 때 (폭신하게)
+export function clawDrop() {
+  stats.clawDrop++;
+  if (!ready()) return;
+  const t = ac.currentTime;
+  tone(t, 0.18, { from: 180, to: 70, gain: 0.22, attack: 0.004 });
+  noise(t, 0.12, { type: 'lowpass', from: 700, to: 200, q: 0.8, gain: 0.15, attack: 0.004 });
+}
+// "빰빠밤~": 뽑았을 때. 등급(0 일반 ~ 4 신화)이 높을수록 길고 화려해요
+const FANFARES = [
+  [[523.25, 0], [659.25, 0.1], [783.99, 0.2]],
+  [[523.25, 0], [659.25, 0.1], [783.99, 0.2], [1046.5, 0.32]],
+  [[392, 0], [523.25, 0.1], [659.25, 0.2], [783.99, 0.3], [1046.5, 0.42], [1318.5, 0.54]],
+  [[523.25, 0], [523.25, 0.12], [523.25, 0.24], [659.25, 0.4], [783.99, 0.52], [1046.5, 0.68], [1318.5, 0.8], [1568, 0.92]],
+  [[392, 0], [523.25, 0.12], [659.25, 0.24], [783.99, 0.36], [1046.5, 0.5], [1318.5, 0.64], [1568, 0.78], [2093, 0.95], [1568, 1.15], [2093, 1.3], [2637, 1.5]],
+];
+export function fanfare(tier = 0) {
+  stats.fanfare++;
+  if (!ready()) return;
+  const t = ac.currentTime;
+  const notes = FANFARES[Math.max(0, Math.min(4, tier))];
+  notes.forEach(([f, d], i) => {
+    const last = i === notes.length - 1;
+    tone(t + d, last ? 0.9 + tier * 0.25 : 0.25, { wave: 'triangle', from: f, to: f, gain: 0.1, attack: 0.005 });
+    tone(t + d, last ? 0.7 : 0.2, { wave: 'sine', from: f * 2, to: f * 2, gain: 0.03, attack: 0.005 });
+  });
+  if (tier >= 3) { // 레전더리 이상: 반짝반짝 종소리 비
+    for (let i = 0; i < 8 + tier * 4; i++) {
+      const f = 1800 + Math.random() * 1800;
+      tone(t + 0.6 + i * 0.07, 0.3, { wave: 'sine', from: f, to: f, gain: 0.025, attack: 0.003 });
+    }
+  }
+  if (tier >= 4) { // 신화: 깊은 울림 + 반짝 쓸어내림
+    tone(t, 2.2, { wave: 'sine', from: 130.8, to: 130.8, gain: 0.12, attack: 0.3 });
+    noise(t + 0.4, 1.6, { type: 'bandpass', from: 6000, to: 1500, q: 2, gain: 0.05, attack: 0.3 });
   }
 }

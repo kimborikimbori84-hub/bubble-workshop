@@ -112,6 +112,30 @@ export const ROOMS = [
         <span class="art-spark s1">✨</span><span class="art-spark s2">⭐</span>
       </div>`,
   },
+  {
+    id: 'claw',
+    emoji: '🧸',
+    name: '인형 뽑기 방',
+    desc: '집게를 옮기고 톡! 두근두근 귀여운 인형을 뽑아 선반에 모아요',
+    color: '#ffd6e0',
+    status: 'open',
+    views: ['claw'],
+    art: `
+      <div class="art-claw">
+        <svg viewBox="0 0 120 140" aria-hidden="true">
+          <rect x="10" y="8" width="100" height="124" rx="16" fill="#ffb3c7" stroke="#5b4b5a" stroke-width="3.5"/>
+          <rect x="20" y="26" width="80" height="70" rx="8" fill="#e8f6ff" stroke="#5b4b5a" stroke-width="3"/>
+          <path d="M60 26 V48" stroke="#5b4b5a" stroke-width="3"/>
+          <path d="M52 48 h16 M52 48 l-5 10 M68 48 l5 10" stroke="#5b4b5a" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <circle cx="38" cy="84" r="10" fill="#e8c7a8" stroke="#5b4b5a" stroke-width="2.5"/>
+          <circle cx="62" cy="86" r="10" fill="#fff" stroke="#5b4b5a" stroke-width="2.5"/>
+          <circle cx="84" cy="83" r="10" fill="#ffe58f" stroke="#5b4b5a" stroke-width="2.5"/>
+          <rect x="22" y="104" width="26" height="18" rx="5" fill="#5b4b5a" opacity=".7"/>
+          <circle cx="76" cy="113" r="8" fill="#fff3b8" stroke="#5b4b5a" stroke-width="2.5"/>
+          <g fill="#fff3b8"><circle cx="20" cy="16" r="3"/><circle cx="40" cy="16" r="3"/><circle cx="60" cy="16" r="3"/><circle cx="80" cy="16" r="3"/><circle cx="100" cy="16" r="3"/></g>
+        </svg>
+      </div>`,
+  },
 ];
 
 export const roomOf = (viewName) => ROOMS.find((r) => r.views.includes(viewName)) || null;

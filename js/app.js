@@ -11,6 +11,7 @@ import { bindSoundButton } from './rooms/asmr/sound.js';
 import { initStarsRoom, openStars, closeStars } from './rooms/stars/stars-room.js';
 import { initPotRoom, openPot } from './rooms/pot/pot-room.js';
 import { initFortuneRoom, openFortune } from './rooms/fortune/fortune-room.js';
+import { initClawRoom, openClaw, closeClaw } from './rooms/claw/claw-room.js';
 import { initBugMail } from './bug-mail.js';
 import { openPolaroid } from './polaroid.js';
 import { albumDialog, chooseAlbumDialog } from './dialogs.js';
@@ -24,6 +25,7 @@ const SITE_NAME = '방울방울 공방';
 function showView(name) {
   if (name !== 'toy') closeToy(); // 장난감 화면을 떠나면 장난감 정리
   if (name !== 'stars') closeStars(); // 별자리 방을 떠나면 밤하늘 멈추기
+  if (name !== 'claw') closeClaw();   // 인형 뽑기 방을 떠나면 기계 멈추기
   document.querySelectorAll('main > .view').forEach((v) => { v.hidden = v.id !== 'view-' + name; });
   const room = roomOf(name);
   document.querySelectorAll('[data-room-nav]').forEach((el) => { el.hidden = !room || el.dataset.roomNav !== room.id; });
@@ -63,6 +65,11 @@ function goEditor(page) {
 }
 
 // 🎧 ASMR 방
+function goClaw() {
+  showView('claw');
+  openClaw();
+}
+
 function goFortune() {
   showView('fortune');
   openFortune();
@@ -255,6 +262,8 @@ function init() {
   initPotRoom();
   bindSoundButton($('fortuneSoundBtn'));
   initFortuneRoom();
+  bindSoundButton($('clawSoundBtn'));
+  initClawRoom();
   document.querySelectorAll('[data-nav="asmr"]').forEach((btn) => btn.addEventListener('click', goAsmr));
   $('backToToysBtn').addEventListener('click', goAsmr);
 
@@ -271,6 +280,7 @@ const ROOM_ENTRANCES = {
   stars: () => goStars(),
   pot: () => goPot(),
   fortune: () => goFortune(),
+  claw: () => goClaw(),
 };
 
 init();
