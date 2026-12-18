@@ -9,6 +9,7 @@
 // =============================================================
 
 import { $ } from './util.js';
+import { t } from './i18n.js';
 
 const SEEN_KEY = 'bubble-howto-seen'; // ['album', 'toy-malang', ...]
 let current = null;   // { key, title, lines }
@@ -33,7 +34,8 @@ function build() {
   dlg.innerHTML = `
     <h3 id="howtoTitle"></h3>
     <ul class="howto-list"></ul>
-    <div class="cam-row dialog-buttons"><button type="button" class="btn btn-pink" data-act="close">알겠어요! 놀러 가기 ✨</button></div>`;
+    <div class="cam-row dialog-buttons"><button type="button" class="btn btn-pink" data-act="close"></button></div>`;
+  dlg.querySelector('[data-act=close]').textContent = t('howto.ok', '알겠어요! 놀러 가기 ✨');
   dlg.querySelector('[data-act=close]').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // 바깥 누르면 닫기
   document.body.append(dlg);
@@ -42,10 +44,11 @@ function build() {
 export function openHowto() {
   if (!current) return;
   if (!dlg) build();
-  dlg.querySelector('#howtoTitle').textContent = `❓ ${current.title} — 어떻게 놀아요?`;
+  dlg.querySelector('#howtoTitle').textContent = t('howto.title', '❓ {name} — 어떻게 놀아요?', { name: current.title });
   const list = dlg.querySelector('.howto-list');
   list.innerHTML = '';
-  for (const { icon, text } of current.lines) {
+  for (const [i, { icon, text: ko }] of current.lines.entries()) {
+    const text = t(`howto.${current.key}.${i}`, ko);
     const li = document.createElement('li');
     li.innerHTML = '<span class="howto-icon" aria-hidden="true"></span><span class="howto-text"></span>';
     li.firstChild.textContent = icon;

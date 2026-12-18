@@ -7,6 +7,8 @@
 // 브라우저 규칙 때문에, 화면을 한 번 누른 뒤부터 소리가 나요.
 // =============================================================
 
+import { t } from '../../i18n.js';
+
 const SAVE_KEY = 'bubble-asmr-sound'; // 소리 켜짐/꺼짐 기억 (사진 저장소와는 상관없어요)
 
 let ac = null;        // 소리 공장 (AudioContext)
@@ -46,7 +48,7 @@ export function setMuted(m) {
 // 🔊/🔇 버튼 연결
 export function bindSoundButton(btn) {
   const paint = (m) => {
-    btn.textContent = m ? '🔇 소리 꺼짐' : '🔊 소리 켜짐';
+    btn.textContent = m ? t('sound.off', '🔇 소리 꺼짐') : t('sound.on', '🔊 소리 켜짐');
     btn.setAttribute('aria-pressed', String(!m));
   };
   paint(muted);

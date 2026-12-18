@@ -10,6 +10,10 @@
 
 import { $, toast } from '../../util.js';
 import { setHowto } from '../../howto.js';
+import { t } from '../../i18n.js';
+
+// 장난감 이름 (지금 언어로)
+export const toyName = (toy) => t(`toy.${toy.id}.name`, toy.name);
 
 export const TOYS = [
   {
@@ -134,8 +138,9 @@ export async function openToy(id) {
   if (!toy) return;
   $('toyTitle').textContent = `${toy.emoji} ${toy.name}`;
   // 아래 안내는 짧게 한 줄만 (자세한 방법은 ❓ 어떻게 놀아요?)
-  $('toyHint').textContent = toy.howto ? `${toy.howto[0].icon} ${toy.howto[0].text} · 더 보려면 ❓` : (toy.hint || '');
-  setHowto(toy.howto ? { key: 'toy-' + toy.id, title: `${toy.emoji} ${toy.name}`, lines: toy.howto } : null);
+  $('toyHint').textContent = toy.howto ? `${toy.howto[0].icon} ${t(`howto.toy-${toy.id}.0`, toy.howto[0].text)}${t('howto.more', ' · 더 보려면 ❓')}` : (toy.hint || '');
+  $('view-toy').dataset.toy = toy.id; // 버그 우편함이 어느 장난감인지 알 수 있게
+  setHowto(toy.howto ? { key: 'toy-' + toy.id, title: `${toy.emoji} ${toyName(toy)}`, lines: toy.howto } : null);
 
   const saved = localStorage.getItem(colorKey(id));
   // 장난감에 따라 색이 더 있을 수 있어요 (예: 키네틱 샌드의 🌈 무지개)

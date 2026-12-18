@@ -11,6 +11,11 @@
 // =============================================================
 
 import { $, toast } from './util.js';
+import { t } from './i18n.js';
+
+// 방 이름·소개 (지금 언어로)
+export const roomName = (room) => t(`room.${room.id}.name`, room.name);
+export const roomDesc = (room) => t(`room.${room.id}.desc`, room.desc);
 
 export const ROOMS = [
   {
@@ -185,12 +190,12 @@ export function renderRooms(onEnter) {
       <span class="door-arch"><span class="door-art">${room.art}</span></span>
       <span class="room-name"></span>
       <span class="room-desc"></span>
-      <span class="room-enter">${soon ? '🔒 준비 중' : '들어가기 ➜'}</span>
-      ${soon ? '<span class="room-ribbon">곧 열려요</span>' : ''}`;
-    door.querySelector('.room-name').textContent = `${room.emoji} ${room.name}`;
-    door.querySelector('.room-desc').textContent = room.desc;
+      <span class="room-enter">${soon ? t('room.soon', '🔒 준비 중') : t('room.enter', '들어가기 ➜')}</span>
+      ${soon ? `<span class="room-ribbon">${t('room.ribbon', '곧 열려요')}</span>` : ''}`;
+    door.querySelector('.room-name').textContent = `${room.emoji} ${roomName(room)}`;
+    door.querySelector('.room-desc').textContent = roomDesc(room);
     door.addEventListener('click', () => {
-      if (soon) toast(`${room.emoji} ${room.name} 방은 곧 열려요! 조금만 기다려 주세요`);
+      if (soon) toast(t('room.soonToast', '{name} 방은 곧 열려요! 조금만 기다려 주세요', { name: `${room.emoji} ${roomName(room)}` }));
       else onEnter(room.id);
     });
     list.append(door);

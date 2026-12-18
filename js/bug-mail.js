@@ -7,10 +7,16 @@
 // =============================================================
 
 import { toast } from './util.js';
+import { t, lang } from './i18n.js';
 
 export const BUG_MAIL_URL = 'https://formspree.io/f/xeakzdll';
 
 const DRAFT_KEY = 'bubble-bug-draft'; // 못 보낸 편지 잠깐 보관
+// 값(한국어)은 편지에 그대로 가고, 화면에는 지금 언어 이름표가 보여요
+const PLACE_KEYS = { '앨범': 'album', '말랑이': 'malang', '슬랑이': 'slang', '왁뿌볼': 'wax', '뽁뽁이': 'bubblewrap', '키캡': 'keycap', '키네틱 샌드': 'sand', '별자리 방': 'stars', '화분 방': 'pot', '운세 방': 'fortune', '인형 뽑기 방': 'claw', '기타': 'etc' };
+const placeLabel = (p) => t(`bug.place.${PLACE_KEYS[p] || 'etc'}`, p);
+// 장난감 id → 편지의 "어디서"
+const TOY_PLACES = { malang: '말랑이', slang: '슬랑이', wax: '왁뿌볼', bubblewrap: '뽁뽁이', keycap: '키캡', sand: '키네틱 샌드' };
 const PLACES = ['앨범', '말랑이', '슬랑이', '왁뿌볼', '뽁뽁이', '키캡', '키네틱 샌드', '별자리 방', '화분 방', '운세 방', '인형 뽑기 방', '기타'];
 
 // 화면 이름 → 사람이 읽는 이름
@@ -34,8 +40,8 @@ export function initBugMail() {
   btn.type = 'button';
   btn.className = 'bug-mail-btn';
   btn.id = 'bugMailBtn';
-  btn.title = '버그 우편함';
-  btn.setAttribute('aria-label', '버그 우편함: 이상한 점 알려 주기');
+  btn.title = t('bug.title', '버그 우편함');
+  btn.setAttribute('aria-label', t('bug.label', '버그 우편함: 이상한 점 알려 주기'));
   btn.innerHTML = '<span>📮</span>';
 
   const dlg = document.createElement('dialog');
@@ -43,21 +49,21 @@ export function initBugMail() {
   dlg.id = 'bugMailDialog';
   dlg.innerHTML = `
     <span class="letter-stamp" aria-hidden="true">🫧</span>
-    <h3>📮 버그 우편함</h3>
+    <h3>${t('bug.heading', '📮 버그 우편함')}</h3>
     <form class="letter-form" novalidate>
-      <span class="field-label">어디서 생겼어?</span>
-      <div class="letter-places" role="radiogroup" aria-label="어디서 생겼어?">
-        ${PLACES.map((p) => `<label class="letter-place"><input type="radio" name="place" value="${p}"><span>${p}</span></label>`).join('')}
+      <span class="field-label">${t('bug.where', '어디서 생겼어?')}</span>
+      <div class="letter-places" role="radiogroup" aria-label="${t('bug.where', '어디서 생겼어?')}">
+        ${PLACES.map((p) => `<label class="letter-place"><input type="radio" name="place" value="${p}"><span>${placeLabel(p)}</span></label>`).join('')}
       </div>
-      <label class="field-label" for="bugText">무슨 일이 있었어? <b class="need">꼭 써 줘</b></label>
-      <textarea id="bugText" class="input letter-text" rows="5" maxlength="3000" placeholder="예) 슬랑이를 늘리다가 화면이 멈췄어요"></textarea>
-      <label class="field-label" for="bugEmail">답장 받을 이메일 <small>(안 써도 돼)</small></label>
+      <label class="field-label" for="bugText">${t('bug.what', '무슨 일이 있었어?')} <b class="need">${t('bug.need', '꼭 써 줘')}</b></label>
+      <textarea id="bugText" class="input letter-text" rows="5" maxlength="3000" placeholder="${t('bug.placeholder', '예) 슬랑이를 늘리다가 화면이 멈췄어요')}"></textarea>
+      <label class="field-label" for="bugEmail">${t('bug.email', '답장 받을 이메일')} <small>${t('bug.optional', '(안 써도 돼)')}</small></label>
       <input id="bugEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com">
       <p class="letter-error" role="alert" hidden></p>
-      <p class="letter-note">✉️ 같이 가는 정보: 지금 화면, 기기·브라우저, 화면 크기, 보낸 시각 (사진·앨범 내용은 안 가요)</p>
+      <p class="letter-note">${t('bug.note', '✉️ 같이 가는 정보: 지금 화면, 기기·브라우저, 화면 크기, 보낸 시각 (사진·앨범 내용은 안 가요)')}</p>
       <div class="cam-row dialog-buttons">
-        <button type="button" class="btn" data-act="cancel">닫기</button>
-        <button type="submit" class="btn btn-pink" data-act="send">💌 보내기</button>
+        <button type="button" class="btn" data-act="cancel">${t('common.close', '닫기')}</button>
+        <button type="submit" class="btn btn-pink" data-act="send">${t('bug.send', '💌 보내기')}</button>
       </div>
     </form>`;
   document.body.append(btn, dlg);
@@ -80,7 +86,7 @@ export function initBugMail() {
     form.querySelectorAll('input[name=place]').forEach((r) => { r.checked = r.value === guess; });
     if (draft) { text.value = draft.text || ''; email.value = draft.email || ''; }
     showError('');
-    sendBtn.textContent = '💌 보내기';
+    sendBtn.textContent = t('bug.send', '💌 보내기');
     dlg.showModal();
     text.focus();
   });
@@ -91,12 +97,12 @@ export function initBugMail() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (sending) return; // 두 번 눌러도 한 번만
-    if (!text.value.trim()) { showError('어떤 일이 있었는지 적어 줘!'); text.focus(); return; }
-    if (email.value && !email.checkValidity()) { showError('이메일 모양이 조금 이상해요. 다시 봐 줄래요?'); email.focus(); return; }
+    if (!text.value.trim()) { showError(t('bug.errEmpty', '어떤 일이 있었는지 적어 줘!')); text.focus(); return; }
+    if (email.value && !email.checkValidity()) { showError(t('bug.errEmail', '이메일 모양이 조금 이상해요. 다시 봐 줄래요?')); email.focus(); return; }
     saveDraft();
     sending = true;
     sendBtn.disabled = true;
-    sendBtn.textContent = '✉️ 보내는 중…';
+    sendBtn.textContent = t('bug.sending', '✉️ 보내는 중…');
     showError('');
     const letter = {
       place: place(),
@@ -110,11 +116,11 @@ export function initBugMail() {
       localStorage.removeItem(DRAFT_KEY);
       text.value = ''; email.value = '';
       dlg.close();
-      toast('편지 잘 받았어! 고마워 🫧');
+      toast(t('bug.sent', '편지 잘 받았어! 고마워 🫧'));
       btn.classList.remove('wiggle'); void btn.offsetWidth; btn.classList.add('wiggle');
     } catch {
-      showError('앗, 편지가 못 갔어요 😢 인터넷을 확인하고 다시 보내 줘. 쓴 글은 그대로 있어요.');
-      sendBtn.textContent = '🔁 다시 보내기';
+      showError(t('bug.errSend', '앗, 편지가 못 갔어요 😢 인터넷을 확인하고 다시 보내 줘. 쓴 글은 그대로 있어요.'));
+      sendBtn.textContent = t('bug.resend', '🔁 다시 보내기');
     } finally {
       sending = false;
       sendBtn.disabled = false;
@@ -136,10 +142,7 @@ function guessPlace() {
   if (v === 'pot') return '화분 방';
   if (v === 'fortune') return '운세 방';
   if (v === 'claw') return '인형 뽑기 방';
-  if (v === 'toy') {
-    const title = document.getElementById('toyTitle')?.textContent || '';
-    return PLACES.find((p) => title.includes(p)) || '기타';
-  }
+  if (v === 'toy') return TOY_PLACES[document.getElementById('view-toy')?.dataset.toy] || '기타';
   return '기타';
 }
 
@@ -147,13 +150,14 @@ function guessPlace() {
 function context() {
   const v = currentView();
   let screen = VIEW_NAMES[v] || v;
-  if (v === 'toy') screen += ` (${document.getElementById('toyTitle')?.textContent.trim()})`;
+  if (v === 'toy') screen += ` (${TOY_PLACES[document.getElementById('view-toy')?.dataset.toy] || '?'})`;
   return {
     screen,
     device: describeDevice(),
     screenSize: `${innerWidth}×${innerHeight} (x${devicePixelRatio})`,
     sentAt: new Date().toLocaleString('ko-KR'),
     userAgent: navigator.userAgent,
+    language: lang,
   };
 }
 

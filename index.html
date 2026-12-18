@@ -14,49 +14,50 @@
 </head>
 <body>
   <header class="topbar">
-    <h1 class="logo"><button class="logo-btn" data-nav="home" title="공방 홈으로">🫧 방울방울 공방</button></h1>
+    <h1 class="logo"><button class="logo-btn" data-nav="home" title="공방 홈으로" data-i18n-attr="title:nav.homeTitle">🫧 <span data-i18n="site.name">방울방울 공방</span></button></h1>
     <nav class="nav">
-      <button class="btn" data-nav="home">🏠 공방</button>
-      <button class="btn howto-btn" id="howtoBtn" type="button" hidden aria-haspopup="dialog">❓ 어떻게 놀아요?</button>
+      <button class="btn" data-nav="home" data-i18n="nav.home">🏠 공방</button>
+      <button class="btn howto-btn" id="howtoBtn" type="button" hidden aria-haspopup="dialog" data-i18n="nav.howto">❓ 어떻게 놀아요?</button>
+      <button class="btn lang-nav-btn" id="langNavBtn" type="button" aria-haspopup="dialog" aria-label="Languages" title="Languages">🌐</button>
 
       <!-- 📚 앨범 방에 있을 때만 보이는 버튼들 -->
       <span class="room-nav" data-room-nav="album" hidden>
-        <span class="room-chip">📚 방울방울 앨범</span>
-        <button class="btn" data-nav="shelf">📚 책장</button>
-        <button class="btn" id="exportBtn">💾 전체 내보내기</button>
-        <label class="btn">📂 불러오기
+        <span class="room-chip" data-room-chip="album">📚 방울방울 앨범</span>
+        <button class="btn" data-nav="shelf" data-i18n="nav.shelf">📚 책장</button>
+        <button class="btn" id="exportBtn" data-i18n="nav.export">💾 전체 내보내기</button>
+        <label class="btn"><span data-i18n="nav.import">📂 불러오기</span>
           <input type="file" id="importInput" accept=".json,application/json" hidden>
         </label>
       </span>
 
       <!-- 🎧 ASMR 방에 있을 때만 보이는 버튼들 -->
       <span class="room-nav" data-room-nav="asmr" hidden>
-        <span class="room-chip">🎧 ASMR 게임</span>
-        <button class="btn" data-nav="asmr">🧸 장난감 고르기</button>
+        <span class="room-chip" data-room-chip="asmr">🎧 ASMR 게임</span>
+        <button class="btn" data-nav="asmr" data-i18n="nav.toys">🧸 장난감 고르기</button>
         <button class="btn" id="soundBtn" aria-pressed="true">🔊 소리 켜짐</button>
       </span>
 
       <!-- 🌌 별자리 방에 있을 때만 보이는 버튼들 -->
       <span class="room-nav" data-room-nav="stars" hidden>
-        <span class="room-chip">🌌 별자리 방</span>
+        <span class="room-chip" data-room-chip="stars">🌌 별자리 방</span>
         <button class="btn" id="starSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
       </span>
 
       <!-- 🌱 화분 방에 있을 때만 보이는 버튼들 -->
       <span class="room-nav" data-room-nav="pot" hidden>
-        <span class="room-chip">🌱 화분 방</span>
+        <span class="room-chip" data-room-chip="pot">🌱 화분 방</span>
         <button class="btn" id="potSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
       </span>
 
       <!-- 🔮 운세 방에 있을 때만 보이는 버튼들 -->
       <span class="room-nav" data-room-nav="fortune" hidden>
-        <span class="room-chip">🔮 오늘의 운세 방</span>
+        <span class="room-chip" data-room-chip="fortune">🔮 오늘의 운세 방</span>
         <button class="btn" id="fortuneSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
       </span>
 
       <!-- 🧸 인형 뽑기 방에 있을 때만 보이는 버튼들 -->
       <span class="room-nav" data-room-nav="claw" hidden>
-        <span class="room-chip">🧸 인형 뽑기 방</span>
+        <span class="room-chip" data-room-chip="claw">🧸 인형 뽑기 방</span>
         <button class="btn" id="clawSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
       </span>
     </nav>
@@ -66,42 +67,43 @@
     <!-- 🫧 공방 홈페이지 (사이트를 열면 항상 여기) -->
     <section id="view-home" class="view home" hidden>
       <div class="bubbles" id="bubbles" aria-hidden="true"></div>
-      <button type="button" class="dex-btn" id="dexBtn" title="비밀 도감" aria-label="비밀 도감 열기">🥚</button>
+      <button type="button" class="dex-btn" id="dexBtn" title="비밀 도감" aria-label="비밀 도감 열기" data-i18n-attr="title:dex.btnTitle;aria-label:dex.btnLabel">🥚</button>
+      <button type="button" class="lang-btn" id="langBtn" aria-haspopup="dialog">🌐 Languages</button>
 
       <div class="hero hero-center">
         <span class="hero-sticker float s1" data-sticker="heart" aria-hidden="true"></span>
         <span class="hero-sticker float s2" data-sticker="star" aria-hidden="true"></span>
         <span class="hero-sticker float s3" data-sticker="bear" aria-hidden="true"></span>
         <span class="hero-sticker float s4" data-sticker="cloud" aria-hidden="true"></span>
-        <p class="hero-kicker">🫧 말랑말랑 귀여운 것들이 모인 곳</p>
-        <h2 class="hero-title">방울방울 공방</h2>
-        <p class="hero-sub">사진책도 만들고, 말랑한 소리 장난감도 만지는<br>작고 포근한 공방이에요. 어느 방에 들어가 볼까요?</p>
+        <p class="hero-kicker" data-i18n="home.kicker">🫧 말랑말랑 귀여운 것들이 모인 곳</p>
+        <h2 class="hero-title" data-i18n="site.name">방울방울 공방</h2>
+        <p class="hero-sub" data-i18n-html="home.sub">사진책도 만들고, 말랑한 소리 장난감도 만지는<br>작고 포근한 공방이에요. 어느 방에 들어가 볼까요?</p>
       </div>
 
-      <h3 class="home-section-title">🚪 방 고르기</h3>
+      <h3 class="home-section-title" data-i18n="home.rooms">🚪 방 고르기</h3>
       <div class="rooms" id="roomList"></div>
 
-      <h3 class="home-section-title">📚 방울방울 앨범 방에서는 이런 걸 할 수 있어요</h3>
+      <h3 class="home-section-title" data-i18n="home.features">📚 방울방울 앨범 방에서는 이런 걸 할 수 있어요</h3>
       <div class="features">
         <article class="feature" style="--tint:#ffe7ee">
           <div class="feature-art">
             <div class="polaroid tilt-l"><div class="polaroid-photo"></div></div>
             <span class="art-badge">📷</span>
           </div>
-          <h3>사진 올리기·찍기</h3>
-          <p>갖고 있는 사진을 올리거나, 웹캠으로 3·2·1 찰칵 바로 찍어요.</p>
+          <h3 data-i18n="home.f1.title">사진 올리기·찍기</h3>
+          <p data-i18n="home.f1.text">갖고 있는 사진을 올리거나, 웹캠으로 3·2·1 찰칵 바로 찍어요.</p>
         </article>
         <article class="feature" style="--tint:#e6f8ef">
           <div class="feature-art">
             <div class="polaroid tilt-r">
               <div class="polaroid-photo">
                 <span class="art-sticker" data-sticker="heart"></span>
-                <span class="art-text">좋아!</span>
+                <span class="art-text" data-i18n="home.artText">좋아!</span>
               </div>
             </div>
           </div>
-          <h3>스티커와 글씨로 꾸미기</h3>
-          <p>귀여운 스티커와 글씨를 붙이고, 옮기고, 크기와 방향을 바꿔요.</p>
+          <h3 data-i18n="home.f2.title">스티커와 글씨로 꾸미기</h3>
+          <p data-i18n="home.f2.text">귀여운 스티커와 글씨를 붙이고, 옮기고, 크기와 방향을 바꿔요.</p>
         </article>
         <article class="feature" style="--tint:#f3eeff">
           <div class="feature-art">
@@ -112,8 +114,8 @@
               <span class="mini-book" style="--c:#c9f2e0;--band:#ff8fa3;--w:24px;--h:66px"></span>
             </div>
           </div>
-          <h3>앨범으로 책장에 보관하기</h3>
-          <p>여행, 가족, 반려동물… 앨범을 여러 개 만들어 책장에 꽂아요.</p>
+          <h3 data-i18n="home.f3.title">앨범으로 책장에 보관하기</h3>
+          <p data-i18n="home.f3.text">여행, 가족, 반려동물… 앨범을 여러 개 만들어 책장에 꽂아요.</p>
         </article>
         <article class="feature" style="--tint:#fff8dc">
           <div class="feature-art">
@@ -123,14 +125,14 @@
               <span class="ob-page flip"></span>
             </div>
           </div>
-          <h3>책처럼 넘겨 보기</h3>
-          <p>저장한 페이지를 진짜 책처럼 한 장씩 사락사락 넘겨 봐요.</p>
+          <h3 data-i18n="home.f4.title">책처럼 넘겨 보기</h3>
+          <p data-i18n="home.f4.text">저장한 페이지를 진짜 책처럼 한 장씩 사락사락 넘겨 봐요.</p>
         </article>
       </div>
 
       <div class="home-note">
-        <strong>🔒 사진은 지금 이 기기의 브라우저에만 저장돼요</strong>
-        <p>인터넷으로 보내지지 않아서 다른 사람은 내 앨범을 볼 수 없어요. 🫧<br>
+        <strong data-i18n="home.noteTitle">🔒 사진은 지금 이 기기의 브라우저에만 저장돼요</strong>
+        <p data-i18n-html="home.noteText">인터넷으로 보내지지 않아서 다른 사람은 내 앨범을 볼 수 없어요. 🫧<br>
           다른 기기에서 보고 싶으면 <b>💾 전체 내보내기</b> → 그 기기에서 <b>📂 불러오기</b>!<br>
           브라우저 기록을 지우면 사라질 수 있으니, 가끔 내보내기로 백업해 주세요.</p>
       </div>

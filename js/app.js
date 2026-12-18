@@ -5,7 +5,8 @@ import { initEditor, openEditor, isDirty } from './editor.js';
 import { initBook, showBook } from './book.js';
 import { renderShelf } from './shelf.js';
 import { initHome } from './home.js';
-import { roomOf } from './rooms.js';
+import { roomOf, roomName, ROOMS } from './rooms.js';
+import { t, applyI18n, loadLangFont, openLangMenu, locale } from './i18n.js';
 import { initAsmrRoom, openToy, closeToy } from './rooms/asmr/asmr-room.js';
 import { bindSoundButton } from './rooms/asmr/sound.js';
 import { initStarsRoom, openStars, closeStars } from './rooms/stars/stars-room.js';
@@ -20,7 +21,7 @@ import { $, toast, todayStr, uid } from './util.js';
 
 let currentAlbum = null; // 지금 열려 있는 앨범
 
-const SITE_NAME = '방울방울 공방';
+const SITE_NAME = t('site.name', '방울방울 공방');
 
 // 화면 하나만 보이게 하고, 지금 있는 방에 맞춰 위쪽 메뉴와 탭 제목을 바꿔요
 function showView(name) {
@@ -30,9 +31,9 @@ function showView(name) {
   document.querySelectorAll('main > .view').forEach((v) => { v.hidden = v.id !== 'view-' + name; });
   const room = roomOf(name);
   document.querySelectorAll('[data-room-nav]').forEach((el) => { el.hidden = !room || el.dataset.roomNav !== room.id; });
-  document.title = room ? `${room.name} · ${SITE_NAME}` : SITE_NAME;
+  document.title = room ? `${roomName(room)} · ${SITE_NAME}` : SITE_NAME;
   // ❓ 어떻게 놀아요? (장난감 화면은 장난감을 열 때 정해요)
-  if (name !== 'toy') setHowto(room?.howto ? { key: room.id, title: `${room.emoji} ${room.name}`, lines: room.howto } : null);
+  if (name !== 'toy') setHowto(room?.howto ? { key: room.id, title: `${room.emoji} ${roomName(room)}`, lines: room.howto } : null);
   document.querySelectorAll('.nav [data-nav]').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
   window.scrollTo(0, 0);
 }
@@ -145,10 +146,10 @@ async function movePage(page) {
 async function updateStorageStatus() {
   const info = await getStorageInfo();
   const mb = (n) => (n / 1024 / 1024).toFixed(1);
-  const used = info.quota ? ` · 사용 ${mb(info.usage)}MB / 약 ${mb(info.quota)}MB` : '';
-  $('storageStatus').textContent = info.persisted
-    ? `🔒 영구 보관 켜짐: 브라우저가 공간이 부족해도 마음대로 지우지 않아요${used}`
-    : `⚠️ 영구 보관이 아직 허락되지 않았어요. 가끔 "내보내기"로 백업해 주세요${used}`;
+  const used = info.quota ? t('storage.used', ' · 사용 {u}MB / 약 {q}MB', { u: mb(info.usage), q: mb(info.quota) }) : '';
+  $('storageStatus').textContent = (info.persisted
+    ? t('storage.on', '🔒 영구 보관 켜짐: 브라우저가 공간이 부족해도 마음대로 지우지 않아요')
+    : t('storage.off', '⚠️ 영구 보관이 아직 허락되지 않았어요. 가끔 "내보내기"로 백업해 주세요')) + used;
 }
 
 // 영구 보관 요청 (브라우저에 따라 자동 허락, 팝업 질문, 또는 조용히 거절)
@@ -211,6 +212,8 @@ async function importFile(file) {
 
 // ---------- 시작 ----------
 function init() {
+  loadLangFont();
+  applyI18n();   // 🌐 화면 글씨를 고른 언어로 (가장 먼저)
   initEditor({
     onSaved: async (page) => {
       toast('페이지를 저장했어요 💖');
@@ -272,6 +275,13 @@ function init() {
 
   initBugMail();
   initHowto();
+  $('langBtn').addEventListener('click', openLangMenu);
+  $('langNavBtn').addEventListener('click', openLangMenu);
+  // 위쪽 메뉴의 방 이름표도 지금 언어로
+  document.querySelectorAll('[data-room-chip]').forEach((el) => {
+    const room = ROOMS.find((r) => r.id === el.dataset.roomChip);
+    if (room) el.textContent = `${room.emoji} ${roomName(room)}`;
+  });
   initHome({ onEnter: (roomId) => ROOM_ENTRANCES[roomId]?.() });
   askPersist();
   goHome(); // 사이트를 열면 항상 공방 홈부터

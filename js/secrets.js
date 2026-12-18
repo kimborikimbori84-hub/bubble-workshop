@@ -7,6 +7,12 @@
 // =============================================================
 
 import { toast } from './util.js';
+import { t } from './i18n.js';
+
+// 비밀 이름·장소·힌트 (지금 언어로)
+const sName = (s) => t(`secret.${s.id}.name`, s.name);
+const sWhere = (s) => t(`secret.${s.id}.where`, s.where);
+const sHint = (s) => t(`secret.${s.id}.hint`, s.hint);
 
 const STORE_KEY = 'bubble-secrets';          // { id: '2026-12-18', ... }
 const OLD_KEYCAP_KEY = 'bubble-keycap-secrets'; // 예전 키캡 기록 (이어서 세요)
@@ -60,10 +66,10 @@ export function found(id) {
   const n = Object.keys(data).filter((k) => SECRETS.some((s) => s.id === k)).length;
   const known = SECRETS.some((s) => s.id === id);
   setTimeout(() => toast(!known
-    ? '🥚 비밀 발견!  🥚 도감에서 볼 수 있어요'
+    ? t('secret.toastNew', '🥚 비밀 발견!  🥚 도감에서 볼 수 있어요')
     : n === SECRETS.length
-      ? `🏆 비밀 ${n}개를 모두 찾았어요! 비밀 탐험가 배지 획득!`
-      : `🥚 비밀 발견! (${n}/${SECRETS.length})  🥚 도감에서 볼 수 있어요`), 900);
+      ? t('secret.toastAll', '🏆 비밀 {n}개를 모두 찾았어요! 비밀 탐험가 배지 획득!', { n })
+      : t('secret.toast', '🥚 비밀 발견! ({n}/{total})  🥚 도감에서 볼 수 있어요', { n, total: SECRETS.length })), 900);
   document.dispatchEvent(new CustomEvent('secret-found', { detail: { id, count: n } }));
   return true;
 }
@@ -100,10 +106,13 @@ export function openDex() {
     dex.className = 'soft-dialog dex-dialog';
     dex.id = 'dexDialog';
     dex.innerHTML = `
-      <h3>🥚 비밀 도감 <span class="dex-count"></span></h3>
-      <p class="dex-badge" hidden>🏆 비밀 탐험가 배지! 공방의 비밀을 모두 찾았어요</p>
+      <h3><span class="dex-title"></span> <span class="dex-count"></span></h3>
+      <p class="dex-badge" hidden></p>
       <ul class="dex-list"></ul>
-      <div class="cam-row dialog-buttons"><button type="button" class="btn btn-pink" data-act="close">닫기</button></div>`;
+      <div class="cam-row dialog-buttons"><button type="button" class="btn btn-pink" data-act="close"></button></div>`;
+    dex.querySelector('.dex-title').textContent = t('dex.title', '🥚 비밀 도감');
+    dex.querySelector('.dex-badge').textContent = t('dex.badge', '🏆 비밀 탐험가 배지! 공방의 비밀을 모두 찾았어요');
+    dex.querySelector('[data-act=close]').textContent = t('common.close', '닫기');
     document.body.append(dex);
     dex.querySelector('[data-act=close]').addEventListener('click', () => dex.close());
   }
@@ -119,8 +128,10 @@ export function openDex() {
     li.className = 'dex-item' + (got ? ' got' : '');
     li.innerHTML = `<span class="dex-emoji">${got ? s.emoji : '❓'}</span>
       <span class="dex-body"><b></b><small></small></span>`;
-    li.querySelector('b').textContent = got ? s.name : '어딘가에 숨어 있어요…';
-    li.querySelector('small').textContent = got ? `${s.where} · ${got.replaceAll('-', '. ')} 발견` : `${s.where} · 힌트: ${s.hint}`;
+    li.querySelector('b').textContent = got ? sName(s) : t('dex.hidden', '어딘가에 숨어 있어요…');
+    li.querySelector('small').textContent = got
+      ? t('dex.found', '{where} · {date} 발견', { where: sWhere(s), date: got.replaceAll('-', '. ') })
+      : t('dex.hint', '{where} · 힌트: {hint}', { where: sWhere(s), hint: sHint(s) });
     list.append(li);
   }
   dex.showModal();
