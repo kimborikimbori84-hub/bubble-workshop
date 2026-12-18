@@ -16,7 +16,7 @@ let muted = localStorage.getItem(SAVE_KEY) === 'off';
 const listeners = new Set();
 
 // 테스트용: 소리를 몇 번 냈는지 세어 둬요
-export const stats = { puff: 0, squelch: 0, sigh: 0, stretch: 0, chak: 0, pop: 0, crack: 0, tok: 0, land: 0, pour: 0, bbok: 0, bbuk: 0, bbak: 0, swish: 0, keyDown: 0, keyUp: 0, sandCut: 0, sandPress: 0, sandCrumble: 0, sandPack: 0, chime: 0 };
+export const stats = { puff: 0, squelch: 0, sigh: 0, stretch: 0, chak: 0, pop: 0, crack: 0, tok: 0, land: 0, pour: 0, bbok: 0, bbuk: 0, bbak: 0, swish: 0, keyDown: 0, keyUp: 0, sandCut: 0, sandPress: 0, sandCrumble: 0, sandPack: 0, chime: 0, ting: 0 };
 
 function audio() {
   if (!ac) {
@@ -367,4 +367,17 @@ export function chime() {
     tone(t + i * 0.09, 0.5, { wave: 'sine', from: f, to: f, gain: 0.13, attack: 0.005 });
     tone(t + i * 0.09, 0.3, { wave: 'triangle', from: f * 2, to: f * 2, gain: 0.03, attack: 0.005 });
   });
+}
+
+// ---------- 🌌 별자리 방 소리 ----------
+// "띵": 별을 누를 때. 누를수록 맑은 음이 한 칸씩 올라가요 (도레미솔라)
+const STAR_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1568, 1760];
+export function ting(step = 0) {
+  stats.ting++;
+  if (!ready()) return;
+  const t = ac.currentTime;
+  const f = STAR_NOTES[((step % STAR_NOTES.length) + STAR_NOTES.length) % STAR_NOTES.length];
+  tone(t, 1.3, { wave: 'sine', from: f, to: f, gain: 0.15, attack: 0.004 });
+  tone(t, 0.45, { wave: 'triangle', from: f * 2, to: f * 2, gain: 0.03, attack: 0.004 });
+  tone(t, 0.25, { wave: 'sine', from: f * 3, to: f * 3, gain: 0.015, attack: 0.003 });
 }

@@ -34,6 +34,12 @@
         <button class="btn" data-nav="asmr">🧸 장난감 고르기</button>
         <button class="btn" id="soundBtn" aria-pressed="true">🔊 소리 켜짐</button>
       </span>
+
+      <!-- 🌌 별자리 방에 있을 때만 보이는 버튼들 -->
+      <span class="room-nav" data-room-nav="stars" hidden>
+        <span class="room-chip">🌌 별자리 방</span>
+        <button class="btn" id="starSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
+      </span>
     </nav>
   </header>
 
@@ -117,6 +123,33 @@
       <h2 class="shelf-title">🎧 오늘은 어떤 장난감을 만져 볼까요?</h2>
       <p class="shelf-hint">🔊 소리를 켜고 들으면 더 좋아요. 이어폰을 끼면 최고!</p>
       <div class="toy-list" id="toyList"></div>
+    </section>
+
+    <!-- 🌌 별자리 방 -->
+    <section id="view-stars" class="view stars-room" hidden>
+      <div class="star-modes" role="tablist" aria-label="놀이 고르기">
+        <button type="button" class="btn star-mode active" data-mode="free" role="tab" aria-selected="true">✏️ 내 별자리 만들기</button>
+        <button type="button" class="btn star-mode" data-mode="trace" role="tab" aria-selected="false">🔭 진짜 별자리 따라 그리기</button>
+      </div>
+      <div class="star-guides" id="starGuides" hidden></div>
+      <div class="star-stage" id="starStage">
+        <canvas class="star-canvas" id="starCanvas" aria-label="별이 반짝이는 밤하늘. 별을 차례로 눌러 이어 보세요"></canvas>
+        <p class="star-info" id="starInfo" aria-live="polite"></p>
+      </div>
+      <div class="star-tools" id="starTools">
+        <button type="button" class="btn" id="starUndoBtn">↩️ 하나 지우기</button>
+        <button type="button" class="btn" id="starClearBtn">🧹 처음부터</button>
+        <button type="button" class="btn btn-pink" id="starDoneBtn">✨ 다 이었어요</button>
+      </div>
+      <p class="toy-hint" id="starHint"></p>
+      <div class="star-mine">
+        <h3 class="star-mine-title">⭐ 내 별자리 <span id="starCount"></span></h3>
+        <div class="star-chips" id="starChips"></div>
+      </div>
+      <div class="star-photo-row">
+        <button type="button" class="btn" id="starPhotoBtn">📷 하늘 사진 저장</button>
+        <button type="button" class="btn" id="starShareBtn" hidden>📤 공유하기</button>
+      </div>
     </section>
 
     <!-- 🧸 장난감 하나 놀기 -->
@@ -276,6 +309,17 @@
     <div class="cam-row dialog-buttons">
       <button type="button" class="btn" id="albumCancelBtn">취소</button>
       <button type="button" class="btn btn-pink" id="albumOkBtn">만들기</button>
+    </div>
+  </dialog>
+
+  <!-- 🌌 별자리 이름 붙이기 창 -->
+  <dialog id="starNameDialog" class="soft-dialog star-name-dialog">
+    <h3>✨ 별자리 이름을 붙여 주세요</h3>
+    <label class="field-label" for="starNameInput">별자리 이름</label>
+    <input id="starNameInput" class="input" maxlength="20" placeholder="예) 곰돌이자리">
+    <div class="cam-row dialog-buttons">
+      <button type="button" class="btn" id="starNameCancelBtn">취소</button>
+      <button type="button" class="btn btn-pink" id="starNameOkBtn">저장하기</button>
     </div>
   </dialog>
 

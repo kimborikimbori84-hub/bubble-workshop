@@ -11,7 +11,7 @@ import { toast } from './util.js';
 export const BUG_MAIL_URL = 'https://formspree.io/f/xeakzdll';
 
 const DRAFT_KEY = 'bubble-bug-draft'; // 못 보낸 편지 잠깐 보관
-const PLACES = ['앨범', '말랑이', '슬랑이', '왁뿌볼', '뽁뽁이', '키캡', '키네틱 샌드', '기타'];
+const PLACES = ['앨범', '말랑이', '슬랑이', '왁뿌볼', '뽁뽁이', '키캡', '키네틱 샌드', '별자리 방', '기타'];
 
 // 화면 이름 → 사람이 읽는 이름
 const VIEW_NAMES = {
@@ -132,6 +132,7 @@ function currentView() {
 function guessPlace() {
   const v = currentView();
   if (['shelf', 'book', 'editor'].includes(v)) return '앨범';
+  if (v === 'stars') return '별자리 방';
   if (v === 'toy') {
     const title = document.getElementById('toyTitle')?.textContent || '';
     return PLACES.find((p) => title.includes(p)) || '기타';

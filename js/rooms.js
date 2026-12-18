@@ -47,6 +47,27 @@ export const ROOMS = [
         <span class="art-phones">🎧</span>
       </div>`,
   },
+  {
+    id: 'stars',
+    emoji: '🌌',
+    name: '별자리 방',
+    desc: '반짝이는 별을 톡톡 이어서 나만의 별자리를 만드는 밤하늘',
+    color: '#c9d4ff',
+    status: 'open',
+    views: ['stars'],
+    art: `
+      <div class="art-stars">
+        <svg viewBox="0 0 160 120" aria-hidden="true">
+          <polyline points="22,78 50,52 84,62 112,34 140,48" fill="none" stroke="#fff3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+          <g fill="#fff">
+            <circle cx="22" cy="78" r="4"/><circle cx="50" cy="52" r="5"/><circle cx="84" cy="62" r="4"/>
+            <circle cx="112" cy="34" r="5.5"/><circle cx="140" cy="48" r="4"/>
+            <circle cx="36" cy="22" r="1.6"/><circle cx="70" cy="100" r="1.8"/><circle cx="128" cy="92" r="1.5"/><circle cx="98" cy="14" r="1.4"/>
+          </g>
+        </svg>
+        <span class="art-moon">🌙</span>
+      </div>`,
+  },
 ];
 
 export const roomOf = (viewName) => ROOMS.find((r) => r.views.includes(viewName)) || null;

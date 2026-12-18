@@ -20,6 +20,7 @@ export const SECRETS = [
   { id: 'wax-golden', emoji: '🌟', name: '전설의 황금 속공', where: '🔮 왁뿌볼', hint: '가장 두꺼운 공을 끝까지 깨 보면…' },
   { id: 'wrap-row', emoji: '💕', name: '뽁뽁 사랑해', where: '🫧 뽁뽁이', hint: '한 줄을 왼쪽부터 한 번에 쭉…' },
   { id: 'sand-shell', emoji: '🐚', name: '모래 속 조개 보물', where: '🏖️ 키네틱 샌드', hint: '여러 조각으로 자른 뒤 모두 부수면…' },
+  { id: 'star-rabbit', emoji: '🌙', name: '달토끼의 선물', where: '🌌 별자리 방', hint: '별똥별을 여러 개 잡아 보면… 달님을 잘 보세요' },
   { id: 'home-rainbow', emoji: '🌈', name: '무지개 방울', where: '🏠 첫 화면', hint: '떠다니는 비눗방울을 여러 번 톡톡…' },
   { id: 'shelf-mouse', emoji: '🐭', name: '책장 생쥐', where: '📚 앨범 책장', hint: '책장 빈 곳을 여러 번 톡톡…' },
 ];

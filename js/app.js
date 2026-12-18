@@ -8,6 +8,7 @@ import { initHome } from './home.js';
 import { roomOf } from './rooms.js';
 import { initAsmrRoom, openToy, closeToy } from './rooms/asmr/asmr-room.js';
 import { bindSoundButton } from './rooms/asmr/sound.js';
+import { initStarsRoom, openStars, closeStars } from './rooms/stars/stars-room.js';
 import { initBugMail } from './bug-mail.js';
 import { openPolaroid } from './polaroid.js';
 import { albumDialog, chooseAlbumDialog } from './dialogs.js';
@@ -20,6 +21,7 @@ const SITE_NAME = '방울방울 공방';
 // 화면 하나만 보이게 하고, 지금 있는 방에 맞춰 위쪽 메뉴와 탭 제목을 바꿔요
 function showView(name) {
   if (name !== 'toy') closeToy(); // 장난감 화면을 떠나면 장난감 정리
+  if (name !== 'stars') closeStars(); // 별자리 방을 떠나면 밤하늘 멈추기
   document.querySelectorAll('main > .view').forEach((v) => { v.hidden = v.id !== 'view-' + name; });
   const room = roomOf(name);
   document.querySelectorAll('[data-room-nav]').forEach((el) => { el.hidden = !room || el.dataset.roomNav !== room.id; });
@@ -59,6 +61,11 @@ function goEditor(page) {
 }
 
 // 🎧 ASMR 방
+function goStars() {
+  showView('stars');  // 화면을 먼저 보여 줘야 하늘 크기를 잴 수 있어요
+  openStars();
+}
+
 function goAsmr() {
   showView('asmr');
 }
@@ -230,6 +237,8 @@ function init() {
 
   initAsmrRoom({ onOpenToy: goToy });
   bindSoundButton($('soundBtn'));
+  bindSoundButton($('starSoundBtn'));
+  initStarsRoom();
   document.querySelectorAll('[data-nav="asmr"]').forEach((btn) => btn.addEventListener('click', goAsmr));
   $('backToToysBtn').addEventListener('click', goAsmr);
 
@@ -243,6 +252,7 @@ function init() {
 const ROOM_ENTRANCES = {
   album: () => goShelf(),
   asmr: () => goAsmr(),
+  stars: () => goStars(),
 };
 
 init();
