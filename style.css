@@ -1558,13 +1558,18 @@ body:has(#view-editor:not([hidden])) .bug-mail-btn { width: 44px; height: 44px; 
 html.lang-ja body, html.lang-ja button, html.lang-ja input, html.lang-ja textarea, html.lang-ja select {
   font-family: 'Zen Maru Gothic', 'Jua', system-ui, sans-serif; font-weight: 700;
 }
-/* 영어·일본어는 글씨가 길어질 수 있어요: 단어 중간에서도 줄을 바꿀 수 있게 */
+/* 중국어(简体): 귀여운 ZCOOL KuaiLe (굵기는 한 가지뿐이라 보통 굵기로) */
+html.lang-zh body, html.lang-zh button, html.lang-zh input, html.lang-zh textarea, html.lang-zh select {
+  font-family: 'ZCOOL KuaiLe', 'Jua', system-ui, sans-serif; font-weight: 400;
+}
+/* 영어·일본어·중국어는 글씨가 길어질 수 있어요: 단어 중간에서도 줄을 바꿀 수 있게 */
 html.lang-en .room-desc, html.lang-en .toy-desc, html.lang-en .howto-text, html.lang-en .dex-body,
-html.lang-ja .room-desc, html.lang-ja .toy-desc, html.lang-ja .howto-text, html.lang-ja .dex-body { overflow-wrap: anywhere; word-break: normal; }
+html.lang-ja .room-desc, html.lang-ja .toy-desc, html.lang-ja .howto-text, html.lang-ja .dex-body,
+html.lang-zh .room-desc, html.lang-zh .toy-desc, html.lang-zh .howto-text, html.lang-zh .dex-body { overflow-wrap: anywhere; word-break: normal; }
 @media (max-width: 820px) {
   .home > .lang-btn { top: 8px; right: 58px; padding: 6px 10px; font-size: .9rem; }
   .home { padding-top: 56px; }
-  html.lang-ja .hero-title { font-size: clamp(1.8rem, 11vw, 2.6rem); }
+  html.lang-ja .hero-title, html.lang-zh .hero-title { font-size: clamp(1.8rem, 11vw, 2.6rem); }
 }
 
 /* ===== 휴대폰 화면 ===== */
@@ -1595,4 +1600,4 @@ html.lang-ja .room-desc, html.lang-ja .toy-desc, html.lang-ja .howto-text, html.
   .feature p { font-size: .85rem; }
 }
 /* 일본어는 띄어쓰기가 없어서 keep-all이면 줄이 안 바뀌어요 → 일본어만 보통 줄바꿈 */
-html.lang-ja * { word-break: normal; line-break: strict; }
+html.lang-ja *, html.lang-zh * { word-break: normal; line-break: strict; }

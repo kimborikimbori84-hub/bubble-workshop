@@ -1,5 +1,5 @@
 // =============================================================
-// 🌐 언어 바꾸기 (한국어 · English · 日本語)
+// 🌐 언어 바꾸기 (한국어 · English · 日本語 · 中文)
 //
 // 쓰는 법 (한국어는 코드에 그대로 쓰고, 다른 언어는 사전에 적어요)
 //   JS:   t('fortune.title', '🥠 오늘의 운세')            → 지금 언어 글씨 (없으면 한국어)
@@ -7,21 +7,23 @@
 //   HTML: <p data-i18n="home.kicker">한국어 글씨</p>        → 글씨 바꾸기
 //         data-i18n-html="키"  (굵은 글씨 같은 태그가 섞인 글)
 //         data-i18n-attr="title:키;aria-label:키;placeholder:키"
-// 사전: js/i18n/en.js, js/i18n/ja.js  ({ '키': '글씨' })
-//   새 방을 만들면 같은 키로 두 파일에 한 줄씩 추가해요. 빠지면 한국어로 보여요.
+// 사전: js/i18n/en.js, js/i18n/ja.js, js/i18n/zh.js(简体)  ({ '키': '글씨' })
+//   새 방을 만들면 같은 키로 세 파일에 한 줄씩 추가해요. 빠지면 한국어로 보여요.
 // ⚠️ 사용자가 만든 글(앨범 제목, 페이지 글씨, 별자리 이름 등)은 번역하지 않아요.
 // =============================================================
 
 import en from './i18n/en.js';
 import ja from './i18n/ja.js';
+import zh from './i18n/zh.js';
 
 const LANG_KEY = 'bubble-lang';
 export const LANGS = [
   { id: 'ko', label: '한국어', locale: 'ko-KR' },
   { id: 'en', label: 'English', locale: 'en-US' },
   { id: 'ja', label: '日本語', locale: 'ja-JP' },
+  { id: 'zh', label: '中文', locale: 'zh-CN' },
 ];
-const DICTS = { en, ja };
+const DICTS = { en, ja, zh };
 
 function detect() {
   try {
@@ -56,6 +58,8 @@ export function applyI18n(root = document) {
   document.documentElement.lang = lang;
   document.documentElement.classList.toggle('lang-ja', lang === 'ja');
   document.documentElement.classList.toggle('lang-en', lang === 'en');
+  document.documentElement.classList.toggle('lang-zh', lang === 'zh');
+  if (lang === 'zh') document.documentElement.lang = 'zh-CN';
   if (lang === 'ko') return;
   root.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n, el.textContent);
@@ -72,13 +76,17 @@ export function applyI18n(root = document) {
   });
 }
 
-// 일본어는 Jua에 글자가 없어서, 같은 동글동글 느낌의 글씨체를 그때만 불러와요
+// 일본어·중국어는 Jua에 글자가 없어서, 고른 언어의 글씨체만 그때 불러와요
+const FONTS = {
+  ja: 'https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap',
+  zh: 'https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap',
+};
 export function loadLangFont() {
-  if (lang !== 'ja' || document.getElementById('jaFont')) return;
+  if (!FONTS[lang] || document.getElementById('langFont')) return;
   const link = document.createElement('link');
-  link.id = 'jaFont';
+  link.id = 'langFont';
   link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap';
+  link.href = FONTS[lang];
   document.head.append(link);
 }
 
