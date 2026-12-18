@@ -8,6 +8,7 @@
 // =============================================================
 
 import { puff, squelch, sigh } from './sound.js';
+import { found, celebrate } from '../../secrets.js';
 
 const N = 96;              // 테두리 점 개수 (많을수록 매끈해요)
 const PRESS_SPEED = 2.6;   // 누를 때 들어가는 빠르기
@@ -24,6 +25,7 @@ export function mount(stage, { color, onSquelch }) {
   let fill = color;
   const presses = new Map(); // 손가락마다 { x, y, p(눌린 정도 0~1), held, popped }
   let burst = 0;             // "뿌직" 순간 표정 타이머
+  let shy = 0;               // 🥚 비밀: 3초 꾹 누르면 부끄러워서 볼이 빨개져요
   let blink = 0, nextBlink = 2;
   let raf = 0;
   let last = performance.now();
@@ -202,10 +204,11 @@ export function mount(stage, { color, onSquelch }) {
     }
     g.stroke();
     // 볼터치 (누를수록 진하게)
-    g.fillStyle = `rgba(255, 143, 171, ${0.35 + 0.35 * s.P})`;
+    const blush = Math.min(1, shy); // 부끄러우면 볼이 더 빨갛고 커져요
+    g.fillStyle = `rgba(255, ${143 - 50 * blush}, ${171 - 50 * blush}, ${Math.min(0.95, 0.35 + 0.35 * s.P + 0.5 * blush)})`;
     for (const side of [-1, 1]) {
       g.beginPath();
-      g.ellipse(fx + side * ex * 1.45, fy + u * 0.08, u * 0.09 * (1 + 0.2 * s.P), u * 0.05, 0, 0, Math.PI * 2);
+      g.ellipse(fx + side * ex * 1.45, fy + u * 0.08, u * 0.09 * (1 + 0.2 * s.P + 0.4 * blush), u * 0.05 * (1 + 0.5 * blush), 0, 0, Math.PI * 2);
       g.fill();
     }
   }
@@ -217,6 +220,13 @@ export function mount(stage, { color, onSquelch }) {
     presses.forEach((pr, id) => {
       if (pr.held) {
         pr.p += (1 - pr.p) * PRESS_SPEED * dt;
+        pr.hold = (pr.hold || 0) + dt;
+        if (pr.hold >= 3 && !pr.egg) { // 🥚 3초 동안 꾹
+          pr.egg = true;
+          shy = 2.6;
+          found('malang-shy');
+          celebrate(stage, { text: '히잉~ 부끄러워 💗', emojis: ['💗', '💕', '♥'] });
+        }
         if (pr.p > SQUELCH_AT && !pr.popped) {
           pr.popped = true;
           burst = 0.5;
@@ -230,6 +240,7 @@ export function mount(stage, { color, onSquelch }) {
       }
     });
     burst = Math.max(0, burst - dt);
+    shy = Math.max(0, shy - dt);
     nextBlink -= dt;
     if (nextBlink < 0) { blink = 0.12; nextBlink = 2.5 + Math.random() * 3; }
     blink = Math.max(0, blink - dt);

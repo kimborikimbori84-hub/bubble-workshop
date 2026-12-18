@@ -9,6 +9,7 @@
 // =============================================================
 
 import { bbok, bbuk, bbak, swish } from './sound.js';
+import { found, celebrate } from '../../secrets.js';
 
 const HARD_HOLD = 0.5;      // 단단한 방울: 꾹 눌러야 하는 시간(초)
 const HARD_RATIO = 0.08;    // 단단한 방울 비율
@@ -40,6 +41,7 @@ export function mount(stage, { color }) {
   const bits = [];         // 터질 때 튀는 공기 조각
   const hands = new Map();
   let lastSound = 0, raf = 0, last = performance.now();
+  let loveT = 0; // 남은 방울이 하트 색으로 반짝이는 시간
   const timers = new Set(); // 조금 늦게 나는 소리 (장난감을 떠나면 취소)
 
   function resize() {
@@ -80,7 +82,7 @@ export function mount(stage, { color }) {
           x: offX + col * stepX + (row % 2 ? stepX / 2 : 0),
           y: offY + row * stepY,
           r: d / 2 * (0.94 + Math.random() * 0.06),
-          popped: false, hard: false, press: 0, hold: 0, popT: 0, seed: Math.random() * 6.28,
+          row, col, popped: false, hard: false, press: 0, hold: 0, popT: 0, seed: Math.random() * 6.28,
         });
       }
     }
@@ -141,7 +143,20 @@ export function mount(stage, { color }) {
     h.on = b;
     if (!b || b.popped) return;
     if (b.hard) { b.hold = 0; bbuk(); navigator.vibrate?.(5); }
-    else popBubble(b);
+    else { popBubble(b); h.popped?.push(b); checkRow(h, b); }
+  }
+
+  // 🥚 비밀: 한 줄을 왼쪽부터 끝까지 한 번에 쭉 터뜨리면 "뽁뽁 사랑해"
+  // (단단한 방울은 건너뛰어도 돼요)
+  function checkRow(h, b) {
+    const row = sheet.bubbles.filter((x) => x.row === b.row && !x.hard);
+    const mine = h.popped.filter((x) => x.row === b.row && !x.hard);
+    if (mine.length !== row.length || row.length < 3) return;
+    if (!mine.every((x, i) => i === 0 || x.col > mine[i - 1].col)) return; // 왼쪽 → 오른쪽 순서
+    if (mine[0].col !== Math.min(...row.map((x) => x.col))) return;
+    found('wrap-row');
+    loveT = 2.6;
+    celebrate(stage, { text: '뽁뽁 사랑해 💕', emojis: ['💕', '💗', '🫧'] });
   }
 
   const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -150,7 +165,7 @@ export function mount(stage, { color }) {
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     const { x, y } = local(e);
-    const h = { x, y, on: null };
+    const h = { x, y, on: null, popped: [] }; // popped: 이 손가락이 한 번에 터뜨린 방울
     hands.set(e.pointerId, h);
     touchBubble(h, bubbleAt(x, y));
   }
@@ -200,6 +215,7 @@ export function mount(stage, { color }) {
       p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9;
       if (p.t > p.life) bits.splice(i, 1);
     }
+    loveT = Math.max(0, loveT - dt);
     if (slide < 1) { slide = Math.min(1, slide + dt / 0.55); if (slide >= 1) leaving = null; }
     if (doneT >= 0) {
       doneT += dt;
@@ -253,7 +269,8 @@ export function mount(stage, { color }) {
   function drawBubble(b) {
     const sq = 1 - 0.14 * b.press;
     const r = b.r;
-    const base = b.hard ? mix(fill, '#5b4b5a', 0.12) : fill;
+    let base = b.hard ? mix(fill, '#5b4b5a', 0.12) : fill;
+    if (loveT > 0) base = mix(base, '#ff8fab', 0.45 * Math.min(1, loveT) * (0.6 + 0.4 * Math.sin(b.seed + loveT * 8)));
     g.save();
     g.translate(b.x, b.y);
     g.scale(1 + 0.06 * b.press, sq);

@@ -8,6 +8,7 @@
 import { storage } from './storage/index.js';
 import { $ } from './util.js';
 import { retryPhoto } from './photo-retry.js';
+import { found } from './secrets.js';
 
 const BAND_COLORS = ['#ff8fa3', '#7aa7ff', '#6b5a6e']; // 귀여운 빨강, 파랑, 검정 제목 띠
 const DECOS = ['✿', '♥', '★', '❀', '♣', '✦'];
@@ -55,6 +56,16 @@ export async function renderShelf(h) {
       if (w && w !== lastWidth) layout();
     });
     observer.observe(shelf);
+
+    // 🥚 비밀: 책장 빈 곳(책이 아닌 곳)을 5번 톡톡 → 생쥐가 쏙 지나가요
+    let taps = 0, tapTimer = 0;
+    shelf.addEventListener('click', (e) => {
+      if (e.target.closest('.spine')) return; // 책을 누른 건 세지 않아요
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { taps = 0; }, 2500); // 천천히 누르면 처음부터
+      if (taps >= 5) { taps = 0; runMouse(shelf); found('shelf-mouse'); }
+    });
   }
   lastWidth = 0;
   layout();
@@ -224,4 +235,21 @@ async function pullOut(spine, album) {
       f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).finished.then(() => f.remove());
     }
   }
+}
+
+// 🐭 책장 맨 아래층을 생쥐가 오른쪽에서 왼쪽으로 쏙 지나가요
+function runMouse(shelf) {
+  const rows = shelf.querySelectorAll('.shelf-books');
+  const last = rows[rows.length - 1];
+  if (!last) return;
+  const r = last.getBoundingClientRect();
+  const m = document.createElement('span');
+  m.className = 'shelf-mouse';
+  m.textContent = '🐭';
+  m.setAttribute('aria-hidden', 'true');
+  m.style.left = r.left + 'px';
+  m.style.top = r.bottom - 34 + 'px';
+  m.style.setProperty('--run', r.width + 'px');
+  document.body.append(m);
+  m.addEventListener('animationend', () => m.remove());
 }

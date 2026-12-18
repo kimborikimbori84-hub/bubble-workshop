@@ -13,6 +13,7 @@
 // =============================================================
 
 import { crack, tok, land, pour, puff, sigh } from './sound.js';
+import { found, celebrate } from '../../secrets.js';
 
 const SHARDS = 14;         // 한 겹의 조각 수
 const PEEL_READY = 0.35;   // 이만큼 금이 가면 끌어서 떼어 낼 수 있어요
@@ -37,6 +38,7 @@ export function mount(stage, { colors, controls }) {
   const labels = [];       // "다음 색!" 글씨
   const hands = new Map(); // 손가락마다 하는 일
   const core = { p: 0, held: false };
+  let golden = false;      // 🥚 비밀: 5겹 공을 다 깨면 황금 속공
   let build = null;        // 새 공 만드는 중 { k, t }
   let raf = 0, last = performance.now(), landSoundAt = 0;
   const timers = new Set(); // 나중에 떨어질 조각 (장난감을 떠나면 취소)
@@ -153,7 +155,14 @@ export function mount(stage, { colors, controls }) {
     while (top < layers.length && !layers[top].shards.some((s) => s.state === 'on' || s.state === 'leaving')) top++;
     if (top > before) {
       burst(top < layers.length ? layers[top].color : recipe.core);
-      labels.push({ text: top < layers.length ? '✨ 다음 색!' : '🎉 말랑한 속공 등장!', t: 0 });
+      if (top >= layers.length && layers.length >= 5) {
+        // 🥚 가장 두꺼운 5겹 공을 끝까지 다 깼어요!
+        golden = true;
+        found('wax-golden');
+        celebrate(stage, { text: '🌟 전설의 황금 속공!', emojis: ['🌟', '✨', '💛'] });
+      } else {
+        labels.push({ text: top < layers.length ? '✨ 다음 색!' : '🎉 말랑한 속공 등장!', t: 0 });
+      }
       updateControls();
     }
   }
@@ -167,6 +176,7 @@ export function mount(stage, { colors, controls }) {
 
   // ---------- 새 공 만들기 (왁스 주르륵) ----------
   function rebuild() {
+    golden = false;
     makeLayers();
     pieces.forEach((p) => { p.state = 'clear'; });
     build = { k: layers.length - 1, t: 0 };
@@ -274,7 +284,7 @@ export function mount(stage, { colors, controls }) {
     g.translate(cx, cy + r * (1 - sy));
     g.scale(sx, sy);
     g.translate(-cx, -cy);
-    g.fillStyle = ballGradient(recipe.core, r);
+    g.fillStyle = ballGradient(golden ? '#ffd86b' : recipe.core, r);
     g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
     shine(r);
     drawFace(r, core.p > 0.4);

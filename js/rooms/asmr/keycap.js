@@ -8,6 +8,7 @@
 // =============================================================
 
 import { keyClick, chime } from './sound.js';
+import { found as markFound, foundCount } from '../../secrets.js';
 
 const SOUND_KEY = 'bubble-keycap-sound';
 const SOUNDS = [
@@ -34,7 +35,6 @@ const SECRETS = [
   { id: 'magic', keys: ['KeyQ', 'KeyC', 'KeyB'], text: '방울방울 마법 발동! 🫧✨ 오늘 하루도 반짝반짝' },
   { id: 'dessert', keys: ['KeyF', 'KeyT', 'KeyZ'], text: '오늘의 비밀 디저트: 구름 딸기 복숭아 빙수 🍧' },
 ];
-const FOUND_KEY = 'bubble-keycap-secrets';
 
 export function mount(stage, { color }) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -89,11 +89,10 @@ export function mount(stage, { color }) {
   // 누르기/떼기: 손가락·마우스·자판 어느 것이든 "누르는 중인 것"을 모아 둬요.
   // 하나라도 누르고 있으면 내려가 있고, 다 떼면 올라와요.
   // ---------- 🔐 비밀 암호 ----------
-  let found = [];
-  try { found = JSON.parse(localStorage.getItem(FOUND_KEY)) || []; } catch { /* 처음 */ }
   const foundEl = root.querySelector('.kc-found');
   const card = root.querySelector('.kc-secret');
-  const showFound = () => { foundEl.textContent = `🔐 ${found.length}/${SECRETS.length}`; foundEl.title = '찾은 비밀 암호 수'; };
+  // 찾은 기록은 🥚 비밀 도감(secrets.js)에 같이 모아요
+  const showFound = () => { foundEl.textContent = `🔐 ${foundCount('keycap-')}/${SECRETS.length}`; foundEl.title = '찾은 비밀 암호 수'; };
   showFound();
   const recent = []; // 최근에 누른 키 3개
   let hideTimer = 0;
@@ -105,7 +104,7 @@ export function mount(stage, { color }) {
     const hit = SECRETS.find((s) => s.keys.every((k, i) => recent[i] === k));
     if (!hit) return;
     recent.length = 0;
-    if (!found.includes(hit.id)) { found.push(hit.id); localStorage.setItem(FOUND_KEY, JSON.stringify(found)); showFound(); }
+    if (markFound('keycap-' + hit.id)) showFound();
     root.querySelector('.kc-secret-text').textContent = hit.text;
     card.hidden = false;
     card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');

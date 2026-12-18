@@ -13,6 +13,7 @@
 // =============================================================
 
 import { createStretchSound, chak, pop } from './sound.js';
+import { found, celebrate } from '../../secrets.js';
 
 const N = 80;
 const DRAG_START = 14;     // 이만큼(px) 움직이면 "주무르기"가 "잡아 늘리기"로 바뀌어요
@@ -31,6 +32,7 @@ export function mount(stage, { color }) {
   const g = canvas.getContext('2d');
 
   let W = 0, H = 0, dpr = 1, R = 100;
+  let medalCool = 0; // 메달이 너무 자주 나오지 않게
   let fill = color;
   let home = { x: 0, y: 0 };
   let rest = [];                       // 원래 자리
@@ -168,6 +170,15 @@ export function mount(stage, { color }) {
       h.speed *= Math.exp(-6 * dt);
     });
     stretchSound.update(speed * Math.min(1, 0.4 + stretch), dt);
+
+    // 🥚 비밀: 잡아서 화면 끝까지 쭉 늘리면 메달!
+    medalCool = Math.max(0, medalCool - dt);
+    if (!medalCool && [...hands.values()].some((h) => h.mode === 'grab') &&
+        pts.some((p) => p.x < 6 || p.x > W - 6 || p.y < 6 || p.y > H - 6)) {
+      medalCool = 5;
+      found('slang-medal');
+      celebrate(stage, { text: '🥇 늘어나기 대회 1등!', emojis: ['🥇', '🎉', '✨'] });
+    }
 
     // 공기방울
     for (let i = bubbles.length - 1; i >= 0; i--) {
