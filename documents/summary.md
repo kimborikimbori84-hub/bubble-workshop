@@ -11,6 +11,7 @@
 ## 🚪 방 목록과 기능
 
 사이트를 열면 항상 **공방 첫 화면**이 먼저 나오고, 방 문을 눌러 들어가요.
+각 방(장난감)에서는 위쪽 **❓ 어떻게 놀아요?** 버튼으로 놀이 방법을 볼 수 있어요. 처음 들어간 곳에서는 한 번 저절로 열려요.
 
 ### 📚 방울방울 앨범
 - 사진을 고르거나 📷 웹캠으로 찍어서 글씨와 스티커로 꾸며요.
@@ -97,6 +98,7 @@ picture_journal_website/
    ├─ rooms.js         🚪 방 목록 (새 방은 여기에 추가)
    ├─ home.js          첫 화면
    ├─ secrets.js       🥚 비밀 도감
+   ├─ howto.js         ❓ 어떻게 놀아요? 창 (설명 글은 rooms.js / asmr-room.js의 howto 줄)
    ├─ bug-mail.js      📮 버그 우편함
    ├─ stickers.js      스티커 모음 (꽃 스티커 그림 포함)
    ├─ editor.js / book.js / shelf.js / render.js / polaroid.js / camera.js / image.js / dialogs.js / photo-retry.js / util.js

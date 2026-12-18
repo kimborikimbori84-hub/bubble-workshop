@@ -13,6 +13,7 @@ import { initPotRoom, openPot } from './rooms/pot/pot-room.js';
 import { initFortuneRoom, openFortune } from './rooms/fortune/fortune-room.js';
 import { initClawRoom, openClaw, closeClaw } from './rooms/claw/claw-room.js';
 import { initBugMail } from './bug-mail.js';
+import { initHowto, setHowto } from './howto.js';
 import { openPolaroid } from './polaroid.js';
 import { albumDialog, chooseAlbumDialog } from './dialogs.js';
 import { $, toast, todayStr, uid } from './util.js';
@@ -30,6 +31,8 @@ function showView(name) {
   const room = roomOf(name);
   document.querySelectorAll('[data-room-nav]').forEach((el) => { el.hidden = !room || el.dataset.roomNav !== room.id; });
   document.title = room ? `${room.name} · ${SITE_NAME}` : SITE_NAME;
+  // ❓ 어떻게 놀아요? (장난감 화면은 장난감을 열 때 정해요)
+  if (name !== 'toy') setHowto(room?.howto ? { key: room.id, title: `${room.emoji} ${room.name}`, lines: room.howto } : null);
   document.querySelectorAll('.nav [data-nav]').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
   window.scrollTo(0, 0);
 }
@@ -268,6 +271,7 @@ function init() {
   $('backToToysBtn').addEventListener('click', goAsmr);
 
   initBugMail();
+  initHowto();
   initHome({ onEnter: (roomId) => ROOM_ENTRANCES[roomId]?.() });
   askPersist();
   goHome(); // 사이트를 열면 항상 공방 홈부터

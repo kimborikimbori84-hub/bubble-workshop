@@ -6,6 +6,7 @@
 //      status: 'open'(들어갈 수 있음) | 'soon'(곧 열려요)
 //   2) app.js의 ROOM_ENTRANCES에 "그 방에 들어가면 할 일"을 적어요.
 //   3) 그 방 화면(section)을 index.html에 만들고, 화면 이름을 views에 적어요.
+//   4) howto 줄에 "어떻게 놀아요?" 설명을 2~4줄 적어요. (❓ 버튼이 저절로 생겨요. 비밀은 쓰지 않기!)
 // 공방 홈의 방 카드와 위쪽 메뉴의 방 이름표는 이 목록을 보고 자동으로 만들어져요.
 // =============================================================
 
@@ -19,6 +20,12 @@ export const ROOMS = [
     desc: '사진을 찍고 꾸며서 나무 책장에 꽂아 두는 추억 사진책',
     color: '#ffd6e0',
     status: 'open',
+    howto: [
+      { icon: '📷', text: '사진을 고르거나 찍고, 글씨와 스티커를 붙여 꾸며요' },
+      { icon: '✋', text: '스티커와 글씨는 끌어서 옮기고, 분홍 ↻ 손잡이로 크기와 방향을 바꿔요' },
+      { icon: '📚', text: '책장에서 앨범을 톡 누르면 펼쳐져요' },
+      { icon: '📖', text: '🖱️ ◀ ▶ 버튼이나 키보드 ← → 로, 📱 손가락으로 옆으로 쓱 밀어서 넘겨요' },
+    ],
     views: ['shelf', 'book', 'editor'], // 이 방에 속한 화면들
     art: `
       <div class="mini-case">
@@ -54,6 +61,12 @@ export const ROOMS = [
     desc: '반짝이는 별을 톡톡 이어서 나만의 별자리를 만드는 밤하늘',
     color: '#c9d4ff',
     status: 'open',
+    howto: [
+      { icon: '👆', text: '별을 차례로 톡톡 누르면 반짝이는 선으로 이어져요' },
+      { icon: '✨', text: '다 이었으면 "다 이었어요"를 누르고 이름을 붙여 저장해요. 내 별자리 이름표를 누르면 하늘에서 보여요' },
+      { icon: '🔭', text: '진짜 별자리 따라 그리기: 반짝이는 동그라미 별을 차례로 눌러요' },
+      { icon: '🌠', text: '가끔 지나가는 별똥별을 톡 누르면 소원 한 줄이 나와요' },
+    ],
     views: ['stars'],
     art: `
       <div class="art-stars">
@@ -75,6 +88,12 @@ export const ROOMS = [
     desc: '씨앗을 심고 하루에 한 번 물을 주며 꽃을 피우는 작은 정원',
     color: '#c9f2e0',
     status: 'open',
+    howto: [
+      { icon: '🌰', text: '씨앗을 하나 골라 심어요' },
+      { icon: '💧', text: '물은 하루에 한 번! 물을 4번 주면 꽃이 활짝 펴요' },
+      { icon: '🥺', text: '며칠 잊어도 시무룩해질 뿐 괜찮아요. 물을 주면 다시 웃어요' },
+      { icon: '🌼', text: '핀 꽃은 꽃 기념 도감과 앨범 스티커 "내꽃" 탭에 남아요' },
+    ],
     views: ['pot'],
     art: `
       <div class="art-pot">
@@ -99,6 +118,11 @@ export const ROOMS = [
     desc: '포춘 쿠키를 톡 깨면 나오는, 기분 좋은 오늘의 운세',
     color: '#ffe0cc',
     status: 'open',
+    howto: [
+      { icon: '🥠', text: '포춘 쿠키를 톡 누르면 바삭! 오늘의 운세가 나와요' },
+      { icon: '📅', text: '쿠키는 하루에 하나, 자정이 지나면 새 쿠키가 와요' },
+      { icon: '📷', text: '운세 카드 저장을 누르면 사진으로 남겨요' },
+    ],
     views: ['fortune'],
     art: `
       <div class="art-fortune">
@@ -119,6 +143,12 @@ export const ROOMS = [
     desc: '집게를 옮기고 톡! 두근두근 귀여운 인형을 뽑아 선반에 모아요',
     color: '#ffd6e0',
     status: 'open',
+    howto: [
+      { icon: '🖱️', text: '컴퓨터: 키보드 ← → 로 집게를 옮기고, 스페이스바(또는 ↓)로 뽑아요' },
+      { icon: '📱', text: '휴대폰: ⬅️ ➡️ 를 톡 누르면 조금, 꾹 누르면 쭉 움직여요. 🔽 로 뽑아요' },
+      { icon: '🎯', text: '인형 가운데를 노리면 잘 잡혀요' },
+      { icon: '🪙', text: '하루에 10번! 자정에 다시 채워져요' },
+    ],
     views: ['claw'],
     art: `
       <div class="art-claw">

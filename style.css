@@ -1517,6 +1517,31 @@ body:has(#view-editor:not([hidden])) .bug-mail-btn { width: 44px; height: 44px; 
   .claw-table { font-size: .8rem; }
 }
 
+/* ===== ❓ 어떻게 놀아요? ===== */
+.howto-btn { background: #fff3b8; }
+.howto-dialog { width: min(92vw, 460px); max-height: 88vh; overflow: auto; }
+.howto-dialog h3 { word-break: keep-all; }
+.howto-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 10px; }
+.howto-list li {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+  border-radius: 20px; background: #fff6fa; box-shadow: 0 0 0 3px #ffe0ec;
+  word-break: keep-all; line-height: 1.45;
+}
+.howto-list li:nth-child(2n) { background: #f7f4ff; box-shadow: 0 0 0 3px #ece4ff; }
+.howto-icon {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; font-size: 1.35rem; box-shadow: var(--shadow);
+}
+.howto-text { padding-top: 8px; }
+.howto-dialog[open] { animation: cardPop .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .howto-dialog[open] { animation: none; } }
+@media (max-width: 820px) {
+  .howto-btn { padding-left: 10px; padding-right: 10px; }
+  .howto-list li { padding: 10px 12px; gap: 10px; }
+  .howto-icon { width: 34px; height: 34px; font-size: 1.15rem; }
+  .howto-text { padding-top: 5px; font-size: .95rem; }
+}
+
 /* ===== 휴대폰 화면 ===== */
 @media (max-width: 820px) {
   .editor-layout { grid-template-columns: 1fr; }

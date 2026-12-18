@@ -2,7 +2,7 @@
 
 예전 README에 있던 자세한 내용을 옮겨 왔어요. (프로젝트 개요는 `summary.md`, 고친 버그는 `bugs.md`)
 
-새 방은 `js/rooms.js`의 방 목록에, 새 장난감은 `js/rooms/asmr/asmr-room.js`의 장난감 목록에 추가해요.
+새 방은 `js/rooms.js`의 방 목록에, 새 장난감은 `js/rooms/asmr/asmr-room.js`의 장난감 목록에 추가해요. `howto` 줄에 "어떻게 놀아요?" 설명을 2~4줄 적으면 ❓ 버튼이 저절로 생겨요.
 
 ## 파일 설명
 
@@ -23,6 +23,7 @@
 | `js/rooms/asmr/sand.js` | 🏖️ 키네틱 샌드 (자르기·누르기·부수기·다시 뭉치기) |
 | `js/bug-mail.js` | 📮 버그 우편함 (보내는 주소는 이 파일 맨 위 한 곳에만) |
 | `js/polaroid.js` | 🖼️ 폴라로이드 인화 (꾸민 페이지 → PNG 저장·공유) |
+| `js/howto.js` | ❓ 어떻게 놀아요? 창. 설명 글은 `js/rooms.js`(방)와 `js/rooms/asmr/asmr-room.js`(장난감)의 `howto` 줄에 적어요. 비밀은 쓰지 않기! |
 | `js/secrets.js` | 🥚 비밀 도감 (이스터에그 목록·찾은 기록·축하 효과) |
 | `js/rooms/stars/stars-room.js` | 🌌 별자리 방 (밤하늘·별 잇기·진짜 별자리·별똥별·하늘 사진) |
 | `js/rooms/pot/pot-room.js` | 🌱 화분 방 (씨앗 심기·하루 한 번 물 주기·꽃 기념 도감). 꽃 그림은 `js/stickers.js` |
