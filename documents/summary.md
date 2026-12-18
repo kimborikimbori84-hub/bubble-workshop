@@ -87,9 +87,10 @@
 picture_journal_website/
 ├─ index.html          화면 뼈대 (모든 방의 화면이 여기에)
 ├─ style.css           모든 꾸미기 (방마다 구역이 나뉘어 있어요)
-├─ README.md           파일 설명, 내 컴퓨터에서 실행하는 방법
+├─ README.md           짧은 소개 (GitHub 첫 화면)
 ├─ documents/          📄 문서 모음
 │  ├─ summary.md       이 문서 (프로젝트 개요)
+│  ├─ developer-guide.md  🛠️ 파일 하나하나 설명, 내 컴퓨터에서 실행하기, 데이터 보관
 │  └─ bugs.md          🐞 고친 버그 기록
 └─ js/
    ├─ app.js           시작점, 화면 전환, 앨범 관리, 내보내기/불러오기
@@ -108,7 +109,7 @@ picture_journal_website/
       └─ claw/         🧸 인형 뽑기 방
 ```
 
-파일 하나하나의 설명은 `README.md`의 표에 있어요.
+파일 하나하나의 설명은 `documents/developer-guide.md`의 표에 있어요.
 
 ---
 
