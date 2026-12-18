@@ -26,6 +26,9 @@ export function mount(stage, { color, onSquelch }) {
   const presses = new Map(); // 손가락마다 { x, y, p(눌린 정도 0~1), held, popped }
   let burst = 0;             // "뿌직" 순간 표정 타이머
   let shy = 0;               // 🥚 비밀: 3초 꾹 누르면 부끄러워서 볼이 빨개져요
+  let squeezeT = 0;          // 🥚 꾹 누르고 있는 시간 (손가락이 바뀌거나 살짝 떨어져도 이어서 세요)
+  let gapT = 0;              // 🥚 손을 뗀 시간: 0.6초 안에 다시 누르면 이어서 세요
+  let shyDone = false;
   let blink = 0, nextBlink = 2;
   let raf = 0;
   let last = performance.now();
@@ -220,13 +223,6 @@ export function mount(stage, { color, onSquelch }) {
     presses.forEach((pr, id) => {
       if (pr.held) {
         pr.p += (1 - pr.p) * PRESS_SPEED * dt;
-        pr.hold = (pr.hold || 0) + dt;
-        if (pr.hold >= 3 && !pr.egg) { // 🥚 3초 동안 꾹
-          pr.egg = true;
-          shy = 2.6;
-          found('malang-shy');
-          celebrate(stage, { text: '히잉~ 부끄러워 💗', emojis: ['💗', '💕', '♥'] });
-        }
         if (pr.p > SQUELCH_AT && !pr.popped) {
           pr.popped = true;
           burst = 0.5;
@@ -239,6 +235,17 @@ export function mount(stage, { color, onSquelch }) {
         if (pr.p <= 0.005) presses.delete(id);
       }
     });
+    // 🥚 3초 동안 꾹: 누르는 동안 시간을 세요. 손이 움직여도 괜찮아요
+    let holding = false;
+    presses.forEach((pr) => { if (pr.held) holding = true; });
+    if (holding) { squeezeT += dt; gapT = 0; }
+    else if ((gapT += dt) > 0.6) { squeezeT = 0; shyDone = false; }
+    if (squeezeT >= 3 && !shyDone) {
+      shyDone = true;
+      shy = 2.6;
+      found('malang-shy');
+      celebrate(stage, { text: '히잉~ 부끄러워 💗', emojis: ['💗', '💕', '♥'] });
+    }
     burst = Math.max(0, burst - dt);
     shy = Math.max(0, shy - dt);
     nextBlink -= dt;

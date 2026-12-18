@@ -42,7 +42,7 @@ export function mount(stage, { color }) {
   let grains = [];
   let regrouping = null; // { t }
   let note = null;       // 잠깐 보이는 글씨 { text, t }
-  let mostPieces = 1;    // 🥚 비밀: 다시 뭉치기 전까지 가장 많았던 조각 수
+  let madePieces = 1;    // 🥚 비밀: 다시 뭉치기 전까지 만든 조각 수 (부순 것도 포함해서 세요)
   let shell = null;      // 🥚 가루 속 조개 { x, y, t }
   const hands = new Map();
   let raf = 0, last = performance.now();
@@ -63,7 +63,7 @@ export function mount(stage, { color }) {
 
   // ---------- 모래 덩어리 ----------
   function freshBlock() {
-    mostPieces = 1;
+    madePieces = 1;
     shell = null;
     const w = BLOCK_W / 2, h = BLOCK_H / 2;
     pieces = [{ poly: [[-w, -h], [w, -h], [w, h], [-w, h]], cut: [false, false, false, false], dents: [], ox: 0, oy: 0, tx: 0, ty: 0 }];
@@ -93,7 +93,7 @@ export function mount(stage, { color }) {
       next.push({ ...s2, dents: p.dents.filter((d) => side(d, pa, n) <= 0), ox: p.ox, oy: p.oy, tx: p.tx - n[0] * gap, ty: p.ty - n[1] * gap });
       did = true;
     }
-    if (did) { pieces = next; mostPieces = Math.max(mostPieces, pieces.length); }
+    if (did) { madePieces += next.length - pieces.length; pieces = next; }
     else if (pieces.length >= MAX_PIECES) showNote('조각이 너무 많아요! 🔁 다시 뭉쳐 볼까요?');
     return did;
   }
@@ -131,7 +131,7 @@ export function mount(stage, { color }) {
     }
     sandCrumble(Math.min(1, a / (BLOCK_W * BLOCK_H * 0.5)));
     // 🥚 6조각 이상으로 자른 뒤 하나도 안 남기고 다 부수면 조개 보물!
-    if (!pieces.length && mostPieces >= 6 && !shell) {
+    if (!pieces.length && madePieces >= 6 && !shell) {
       shell = { x: c[0] + p.ox, y: c[1] + p.oy + DEPTH, t: 0 };
       found('sand-shell');
       celebrate(stage, { text: '🐚 모래 속 조개 보물 발견!', emojis: ['🐚', '✨', '🌊'] });
