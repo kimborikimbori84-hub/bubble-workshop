@@ -10,6 +10,7 @@ import { initAsmrRoom, openToy, closeToy } from './rooms/asmr/asmr-room.js';
 import { bindSoundButton } from './rooms/asmr/sound.js';
 import { initStarsRoom, openStars, closeStars } from './rooms/stars/stars-room.js';
 import { initPotRoom, openPot } from './rooms/pot/pot-room.js';
+import { initFortuneRoom, openFortune } from './rooms/fortune/fortune-room.js';
 import { initBugMail } from './bug-mail.js';
 import { openPolaroid } from './polaroid.js';
 import { albumDialog, chooseAlbumDialog } from './dialogs.js';
@@ -62,6 +63,11 @@ function goEditor(page) {
 }
 
 // 🎧 ASMR 방
+function goFortune() {
+  showView('fortune');
+  openFortune();
+}
+
 function goPot() {
   showView('pot');
   openPot();
@@ -247,6 +253,8 @@ function init() {
   initStarsRoom();
   bindSoundButton($('potSoundBtn'));
   initPotRoom();
+  bindSoundButton($('fortuneSoundBtn'));
+  initFortuneRoom();
   document.querySelectorAll('[data-nav="asmr"]').forEach((btn) => btn.addEventListener('click', goAsmr));
   $('backToToysBtn').addEventListener('click', goAsmr);
 
@@ -262,6 +270,7 @@ const ROOM_ENTRANCES = {
   asmr: () => goAsmr(),
   stars: () => goStars(),
   pot: () => goPot(),
+  fortune: () => goFortune(),
 };
 
 init();

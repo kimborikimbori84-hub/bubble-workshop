@@ -92,6 +92,26 @@ export const ROOMS = [
         <span class="art-drop d1">💧</span><span class="art-drop d2">💧</span>
       </div>`,
   },
+  {
+    id: 'fortune',
+    emoji: '🔮',
+    name: '오늘의 운세 방',
+    desc: '포춘 쿠키를 톡 깨면 나오는, 기분 좋은 오늘의 운세',
+    color: '#ffe0cc',
+    status: 'open',
+    views: ['fortune'],
+    art: `
+      <div class="art-fortune">
+        <svg viewBox="0 0 140 110" aria-hidden="true">
+          <path d="M16 70 C14 36 46 18 70 34 C94 18 126 36 124 70 C108 58 88 56 70 72 C52 56 32 58 16 70Z" fill="#ffd9a0" stroke="#5b4b5a" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M70 34 C66 48 66 60 70 72" fill="none" stroke="#e8b46f" stroke-width="3" stroke-linecap="round"/>
+          <rect x="58" y="62" width="58" height="16" rx="3" fill="#fff" stroke="#5b4b5a" stroke-width="2.5" transform="rotate(12 87 70)"/>
+          <circle cx="50" cy="50" r="2.6" fill="#5b4b5a"/><circle cx="64" cy="50" r="2.6" fill="#5b4b5a"/>
+          <path d="M53 56 q4 4 8 0" fill="none" stroke="#5b4b5a" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="art-spark s1">✨</span><span class="art-spark s2">⭐</span>
+      </div>`,
+  },
 ];
 
 export const roomOf = (viewName) => ROOMS.find((r) => r.views.includes(viewName)) || null;
