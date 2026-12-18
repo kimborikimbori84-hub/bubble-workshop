@@ -40,6 +40,12 @@
         <span class="room-chip">🌌 별자리 방</span>
         <button class="btn" id="starSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
       </span>
+
+      <!-- 🌱 화분 방에 있을 때만 보이는 버튼들 -->
+      <span class="room-nav" data-room-nav="pot" hidden>
+        <span class="room-chip">🌱 화분 방</span>
+        <button class="btn" id="potSoundBtn" aria-pressed="true">🔊 소리 켜짐</button>
+      </span>
     </nav>
   </header>
 
@@ -149,6 +155,21 @@
       <div class="star-photo-row">
         <button type="button" class="btn" id="starPhotoBtn">📷 하늘 사진 저장</button>
         <button type="button" class="btn" id="starShareBtn" hidden>📤 공유하기</button>
+      </div>
+    </section>
+
+    <!-- 🌱 화분 방 -->
+    <section id="view-pot" class="view pot-room" hidden>
+      <div class="pot-stage" id="potStage">
+        <p class="pot-status" id="potStatus" aria-live="polite"></p>
+        <button type="button" class="pot-plant" id="potPlant" aria-label="화분을 톡 눌러 보세요"></button>
+        <p class="pot-bubble" id="potBubble" aria-live="polite" hidden></p>
+      </div>
+      <div class="pot-actions" id="potActions"></div>
+      <p class="toy-hint" id="potHint"></p>
+      <div class="pot-dex">
+        <h3 class="star-mine-title">🌼 꽃 기념 도감 <span id="potDexCount"></span></h3>
+        <div class="pot-dex-list" id="potDex"></div>
       </div>
     </section>
 

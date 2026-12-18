@@ -16,7 +16,7 @@ let muted = localStorage.getItem(SAVE_KEY) === 'off';
 const listeners = new Set();
 
 // 테스트용: 소리를 몇 번 냈는지 세어 둬요
-export const stats = { puff: 0, squelch: 0, sigh: 0, stretch: 0, chak: 0, pop: 0, crack: 0, tok: 0, land: 0, pour: 0, bbok: 0, bbuk: 0, bbak: 0, swish: 0, keyDown: 0, keyUp: 0, sandCut: 0, sandPress: 0, sandCrumble: 0, sandPack: 0, chime: 0, ting: 0 };
+export const stats = { puff: 0, squelch: 0, sigh: 0, stretch: 0, chak: 0, pop: 0, crack: 0, tok: 0, land: 0, pour: 0, bbok: 0, bbuk: 0, bbak: 0, swish: 0, keyDown: 0, keyUp: 0, sandCut: 0, sandPress: 0, sandCrumble: 0, sandPack: 0, chime: 0, ting: 0, water: 0 };
 
 function audio() {
   if (!ac) {
@@ -380,4 +380,18 @@ export function ting(step = 0) {
   tone(t, 1.3, { wave: 'sine', from: f, to: f, gain: 0.15, attack: 0.004 });
   tone(t, 0.45, { wave: 'triangle', from: f * 2, to: f * 2, gain: 0.03, attack: 0.004 });
   tone(t, 0.25, { wave: 'sine', from: f * 3, to: f * 3, gain: 0.015, attack: 0.003 });
+}
+
+// ---------- 🌱 화분 방 소리 ----------
+// "쪼르르": 물뿌리개로 물 주기. 부드러운 물소리 + 동글동글 물방울
+export function water() {
+  stats.water++;
+  if (!ready()) return;
+  const t = ac.currentTime;
+  noise(t, 1.1, { type: 'bandpass', from: 2400, to: 1200, q: 0.9, gain: 0.12, attack: 0.15 });
+  for (let i = 0; i < 9; i++) {
+    const tt = t + 0.1 + i * 0.1 + Math.random() * 0.05;
+    const f = 700 + Math.random() * 700;
+    tone(tt, 0.08, { from: f, to: f * 1.6, gain: 0.05 });
+  }
 }

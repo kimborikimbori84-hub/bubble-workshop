@@ -68,6 +68,30 @@ export const ROOMS = [
         <span class="art-moon">🌙</span>
       </div>`,
   },
+  {
+    id: 'pot',
+    emoji: '🌱',
+    name: '화분 방',
+    desc: '씨앗을 심고 하루에 한 번 물을 주며 꽃을 피우는 작은 정원',
+    color: '#c9f2e0',
+    status: 'open',
+    views: ['pot'],
+    art: `
+      <div class="art-pot">
+        <svg viewBox="0 0 120 130" aria-hidden="true">
+          <path d="M60 78 C60 62 60 50 60 36" stroke="#7bbf8e" stroke-width="5" stroke-linecap="round"/>
+          <path d="M60 64 C46 64 38 56 36 46 C48 46 58 52 60 64Z" fill="#b5ead7" stroke="#5b4b5a" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M60 58 C74 58 82 50 84 40 C72 40 62 46 60 58Z" fill="#b5ead7" stroke="#5b4b5a" stroke-width="2.5" stroke-linejoin="round"/>
+          <g fill="#ffb3c7" stroke="#5b4b5a" stroke-width="2.5" stroke-linejoin="round"><path d="M45 22 C44 36 52 40 60 40 C68 40 76 36 75 22 L68 28 L60 16 L52 28Z"/></g>
+          <path d="M30 78 H90 L84 120 Q83 126 77 126 H43 Q37 126 36 120Z" fill="#ffc9a8" stroke="#5b4b5a" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="26" y="72" width="68" height="14" rx="7" fill="#ffb38f" stroke="#5b4b5a" stroke-width="3"/>
+          <circle cx="52" cy="102" r="2.6" fill="#5b4b5a"/><circle cx="68" cy="102" r="2.6" fill="#5b4b5a"/>
+          <path d="M56 107 q4 4 8 0" fill="none" stroke="#5b4b5a" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="45" cy="108" r="3.5" fill="#ff8fab" opacity=".5"/><circle cx="75" cy="108" r="3.5" fill="#ff8fab" opacity=".5"/>
+        </svg>
+        <span class="art-drop d1">💧</span><span class="art-drop d2">💧</span>
+      </div>`,
+  },
 ];
 
 export const roomOf = (viewName) => ROOMS.find((r) => r.views.includes(viewName)) || null;

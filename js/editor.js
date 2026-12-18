@@ -32,7 +32,7 @@ export function initEditor(cb) {
     $('colorRow').append(b);
   }
 
-  // 스티커 탭 (⭐ 기본 / 🌸 봄 / 🍉 여름 / 🍁 가을 / ⛄ 겨울)
+  // 스티커 탭 (⭐ 기본 / 🌸 봄 / 🍉 여름 / 🍁 가을 / ⛄ 겨울 / 🌼 내꽃)
   for (const tab of STICKER_TABS) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -120,6 +120,9 @@ function showStickerTab(tabId) {
     b.innerHTML = getStickerSVG(id);
     b.addEventListener('click', () => addSticker(id));
     tray.append(b);
+  }
+  if (tabId === 'bloom' && !tray.children.length) {
+    tray.innerHTML = '<p class="sticker-empty">🌱 화분 방에서 꽃을 피우면 여기에 꽃 스티커가 생겨요!</p>';
   }
   tray.scrollTop = 0;
 }

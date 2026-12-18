@@ -252,6 +252,67 @@ const WINTER = [
     <path d="M24 76 L32 76 M44 76 L56 76 M68 76 L76 76" stroke="#b5d8ff" stroke-width="3" stroke-linecap="round"/>` },
 ];
 
+// ---------- 🌱 화분 방에서 피운 꽃 스티커 ----------
+// 그림은 언제나 여기 코드에 있어서, 다른 기기로 내보내기/불러오기를 해도 꽃이 잘 보여요.
+// 탭에는 화분 방에서 한 번이라도 피운 꽃만 보여요.
+export const POT_KEY = 'bubble-pot'; // 화분 방 저장 이름표 (pot-room.js와 같이 써요)
+
+// 꽃송이 그림 (화분 방에서도 같이 써요). cx, cy: 가운데, s: 크기 배율
+export function flowerHead(kind, cx, cy, s = 1) {
+  const L = `stroke="#5b4b5a" stroke-width="${2.6 / Math.max(0.6, s) * s}" stroke-linejoin="round" stroke-linecap="round"`;
+  const P = (x, y) => `${(cx + x * s).toFixed(1)} ${(cy + y * s).toFixed(1)}`;
+  if (kind === 'tulip') {
+    return `<path d="M${P(-17, -4)} C${P(-19, 14)} ${P(-10, 20)} ${P(0, 20)} C${P(10, 20)} ${P(19, 14)} ${P(17, -4)} L${P(9, 4)} L${P(0, -12)} L${P(-9, 4)} Z" fill="#ffb3c7" ${L}/>
+      <path d="M${P(-9, 4)} C${P(-6, 12)} ${P(6, 12)} ${P(9, 4)}" fill="none" stroke="#ff8fab" stroke-width="${2 * s}" stroke-linecap="round"/>`;
+  }
+  if (kind === 'sunflower') {
+    let p = '';
+    for (let i = 0; i < 12; i++) {
+      const a = (i * 30 * Math.PI) / 180;
+      p += `<ellipse cx="${(cx + 17 * s * Math.sin(a)).toFixed(1)}" cy="${(cy - 17 * s * Math.cos(a)).toFixed(1)}" rx="${6 * s}" ry="${10 * s}" transform="rotate(${i * 30} ${(cx + 17 * s * Math.sin(a)).toFixed(1)} ${(cy - 17 * s * Math.cos(a)).toFixed(1)})" fill="#ffe58f" ${L}/>`;
+    }
+    return p + `<circle cx="${cx}" cy="${cy}" r="${12 * s}" fill="#c79a6b" ${L}/>
+      <circle cx="${cx - 4 * s}" cy="${cy - 2 * s}" r="${1.8 * s}" fill="#5b4b5a"/><circle cx="${cx + 4 * s}" cy="${cy - 2 * s}" r="${1.8 * s}" fill="#5b4b5a"/>
+      <path d="M${P(-3, 3)} q${3 * s} ${3 * s} ${6 * s} 0" fill="none" stroke="#5b4b5a" stroke-width="${1.6 * s}" stroke-linecap="round"/>`;
+  }
+  if (kind === 'cherry') {
+    let p = '';
+    for (let i = 0; i < 5; i++) {
+      p += `<path d="M${cx} ${cy} C${P(-12, -10)} ${P(-9, -24)} ${P(-3, -24)} L${P(0, -19)} L${P(3, -24)} C${P(9, -24)} ${P(12, -10)} ${cx} ${cy}Z" transform="rotate(${i * 72} ${cx} ${cy})" fill="#ffd6e0" ${L}/>`;
+    }
+    return p + `<circle cx="${cx}" cy="${cy}" r="${5 * s}" fill="#ff8fab"/>`;
+  }
+  // lavender: 보라 꽃송이가 층층이
+  let p = '';
+  for (let i = 0; i < 5; i++) {
+    const y = 14 - i * 8, w = 7 - i * 0.6;
+    p += `<ellipse cx="${(cx - 5 * s).toFixed(1)}" cy="${(cy + y * s).toFixed(1)}" rx="${w * s * 0.75}" ry="${5 * s}" fill="#cdb4ff" ${L}/>`;
+    p += `<ellipse cx="${(cx + 5 * s).toFixed(1)}" cy="${(cy + (y - 3) * s).toFixed(1)}" rx="${w * s * 0.75}" ry="${5 * s}" fill="#b9a0ff" ${L}/>`;
+  }
+  return p;
+}
+
+export const POT_FLOWERS = [
+  { kind: 'tulip', emoji: '🌷', name: '튤립' },
+  { kind: 'sunflower', emoji: '🌻', name: '해바라기' },
+  { kind: 'cherry', emoji: '🌸', name: '벚꽃' },
+  { kind: 'lavender', emoji: '🪻', name: '라벤더' },
+];
+const BLOOM_STICKERS = POT_FLOWERS.map((f) => ({
+  id: 'bloom-' + f.kind, name: f.name, body: `
+    <path d="M50 94 C50 78 50 66 50 50" fill="none" stroke="#7bbf8e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M50 78 C38 78 28 70 26 60 C38 60 48 66 50 78Z" fill="#b5ead7" ${O}/>
+    <path d="M50 70 C62 70 72 62 74 52 C62 52 52 58 50 70Z" fill="#b5ead7" ${O}/>
+    ${flowerHead(f.kind, 50, 34, 1.25)}` }));
+
+// 화분 방에서 피운 꽃 종류 (피운 순서대로, 겹치지 않게)
+export function bloomedKinds() {
+  try {
+    const blooms = JSON.parse(localStorage.getItem(POT_KEY))?.blooms || [];
+    return [...new Set(blooms.map((b) => b.kind))].filter((k) => POT_FLOWERS.some((f) => f.kind === k));
+  } catch { return []; }
+}
+
 // 탭 순서. 'basic'은 원래 있던 스티커 + 이모지
 export const STICKER_TABS = [
   { id: 'basic', label: '⭐ 기본' },
@@ -259,6 +320,7 @@ export const STICKER_TABS = [
   { id: 'summer', label: '🍉 여름', stickers: SUMMER },
   { id: 'autumn', label: '🍁 가을', stickers: AUTUMN },
   { id: 'winter', label: '⛄ 겨울', stickers: WINTER },
+  { id: 'bloom', label: '🌼 내꽃' },   // 화분 방에서 피운 꽃만 (그때그때 바뀌어요)
 ];
 
 // 오늘 날짜에 맞는 계절 (3~5 봄, 6~8 여름, 9~11 가을, 12~2 겨울)
@@ -270,10 +332,11 @@ export function seasonOf(date = new Date()) {
 // 탭 하나에 들어갈 스티커 id 목록
 export function stickerIdsOf(tabId) {
   if (tabId === 'basic') return [...STICKERS.map((s) => s.id), ...EMOJIS.map((e) => 'emoji:' + e)];
+  if (tabId === 'bloom') return bloomedKinds().map((k) => 'bloom-' + k);
   return (STICKER_TABS.find((t) => t.id === tabId)?.stickers || []).map((s) => s.id);
 }
 
-const ALL_DRAWN = () => [...STICKERS, ...SPRING, ...SUMMER, ...AUTUMN, ...WINTER];
+const ALL_DRAWN = () => [...STICKERS, ...SPRING, ...SUMMER, ...AUTUMN, ...WINTER, ...BLOOM_STICKERS];
 
 const wrap = (body) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
